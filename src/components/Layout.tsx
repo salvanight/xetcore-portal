@@ -344,8 +344,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <div className="border-t border-border mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
+          <div className="border-t border-border mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
             <p>{t.footer.rights}</p>
+            <a
+              href="https://www.xetcore.com"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-background hover:bg-secondary text-foreground font-medium transition-colors"
+            >
+              <img
+                src="/favicon-32x32.png"
+                alt="XETCore"
+                className="w-4 h-4 rounded-sm object-cover"
+              />
+              <span>www.xetcore.com</span>
+            </a>
             <p>Dual-L3 Ecosystem · Arbitrum Orbit &amp; ZK Stack</p>
           </div>
         </div>
