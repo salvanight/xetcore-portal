@@ -1,0 +1,140 @@
+{
+  "caseName": "Temperature-Sensitive Vaccine Supply to East Africa (MMR)",
+  "ftid": "FTID-VACCINE-20231201-003",
+  "fincotermCode": "FT-DAP-MMRVACCINEEUR-HLTHAFREAST-USD2M-GHOFUND-RDBBANK-PHARMAORACLE-COLDCHAIN-V1.0",
+  "currentStatus": "InTransit_Checkpoint1_OK",
+  "parties": {
+    "seller": "FabricanteFarmaceuticoEur (EuroVaccines Inc.)",
+    "buyer": "DistribuidorSaludAfr (Afya Bora Distributors)",
+    "funder": "OrganismoSaludGlobal (Gavi/UNICEF)",
+    "financier": "BancoDesarrolloReg (African Development Bank)",
+    "primaryOracle": "OraculoLogisticaFarma (PharmaVerifyChain)"
+  },
+  "totalValue": {
+    "amount": 2000000,
+    "currency": "USD"
+  },
+  "milestones": [
+    {
+      "name": "FRN_FUNDING_AGREEMENTS_CONFIRMED",
+      "status": "Completed",
+      "timestamp": "2023-11-01T09:00:00Z",
+      "actor": "OrganismoSaludGlobal/BancoDesarrolloReg",
+      "details": "Funding committed, Guarantees active."
+    },
+    {
+      "name": "FRN_BATCH_AUTHENTICITY_VERIFIED_ORIGIN",
+      "status": "Completed",
+      "timestamp": "2023-11-05T11:30:00Z",
+      "actor": "OraculoLogisticaFarma",
+      "details": "Vaccine Batch XYZ789, Serial#s 1M-1.5M verified. Hash: 0xauth...001"
+    },
+    {
+      "name": "FRN_COLD_CHAIN_PACKOUT_AND_SHIPMENT_INITIATED_VERIFIED",
+      "status": "Completed",
+      "timestamp": "2023-11-10T15:00:00Z",
+      "actor": "OraculoLogisticaFarma/ProveedorLogisticaFria",
+      "details": "Packed in validated cold containers. IoT sensors active. Temp: 4.5°C. Hash: 0xpack...002"
+    },
+    {
+      "name": "Initial Payment Released (e.g., 40%)",
+      "status": "Completed",
+      "timestamp": "2023-11-11T10:00:00Z",
+      "actor": "BancoDesarrolloReg",
+      "details": "USD 800,000 released to FabricanteFarmaceuticoEur."
+    },
+    {
+      "name": "FRN_IN_TRANSIT_COLD_CHAIN_MAINTAINED_CHECKPOINT_1 (Export Airport)",
+      "status": "Completed",
+      "timestamp": "2023-11-12T08:00:00Z",
+      "actor": "OraculoLogisticaFarma/ProveedorLogisticaFria",
+      "details": "Temp log at EU Export Airport OK (Avg 4.2°C). Hash: 0xiot...chk1"
+    },
+    {
+      "name": "FRN_IN_TRANSIT_COLD_CHAIN_MAINTAINED_CHECKPOINT_2 (Import Airport)",
+      "status": "Pending",
+      "timestamp": null,
+      "actor": "OraculoLogisticaFarma/ProveedorLogisticaFria",
+      "details": "Awaiting arrival and IoT data at destination airport."
+    },
+    {
+      "name": "FRN_REGULATORY_CLEARANCE_IMPORT",
+      "status": "Pending",
+      "timestamp": null,
+      "actor": "OraculoLogisticaFarma",
+      "details": "Awaiting import permit and customs docs verification."
+    },
+    {
+      "name": "FRN_DELIVERY_DAP_HEALTH_FACILITY_COLD_CHAIN_CONFIRMED",
+      "status": "Pending",
+      "timestamp": null,
+      "actor": "OraculoLogisticaFarma/DistribuidorSaludAfr",
+      "details": "Awaiting final delivery and full transit temperature log confirmation."
+    }
+  ],
+  "oracleTriggers": [
+    {
+      "oracleName": "OraculoLogisticaFarma",
+      "triggeredFor": "FRN_BATCH_AUTHENTICITY_VERIFIED_ORIGIN",
+      "verificationDataHash": "0xauth...001",
+      "timestamp": "2023-11-05T11:30:00Z",
+      "outcome": "Batch Authenticity and Expiry Confirmed"
+    },
+    {
+      "oracleName": "OraculoLogisticaFarma (via ProveedorLogisticaFria IoT)",
+      "triggeredFor": "FRN_COLD_CHAIN_PACKOUT_AND_SHIPMENT_INITIATED_VERIFIED",
+      "verificationDataHash": "0xpack...002",
+      "timestamp": "2023-11-10T15:00:00Z",
+      "outcome": "Cold Chain Initiated, Temp: 4.5°C"
+    },
+    {
+      "oracleName": "OraculoLogisticaFarma (via ProveedorLogisticaFria IoT)",
+      "triggeredFor": "FRN_IN_TRANSIT_COLD_CHAIN_MAINTAINED_CHECKPOINT_1",
+      "verificationDataHash": "0xiot...chk1",
+      "timestamp": "2023-11-12T08:00:00Z",
+      "outcome": "Temperature at Export Airport: 4.2°C (Within Range)"
+    }
+  ],
+  "traceability": {
+    "origin": "EuroVaccines Inc. Manufacturing Site, Brussels, Belgium",
+    "destination": "Central Vaccine Storage Facility, Nairobi, Kenya",
+    "currentLocation": "In Transit - Approaching JKIA Airport, Nairobi (Simulated GPS: -1.3192, 36.9278)",
+    "keyEvents": [
+      {"event": "Vaccine Batch XYZ789 Manufactured", "timestamp": "2023-10-20T00:00:00Z", "location": "Brussels, BE"},
+      {"event": "Authenticity Verified by OraculoLogisticaFarma", "timestamp": "2023-11-05T00:00:00Z", "location": "Brussels, BE"},
+      {"event": "Packed in Cold Container, IoT Activated (Temp: 4.5°C)", "timestamp": "2023-11-10T00:00:00Z", "location": "Brussels, BE"},
+      {"event": "Departed BRU Airport (Temp: 4.2°C)", "timestamp": "2023-11-12T00:00:00Z", "location": "Brussels Airport"}
+    ],
+    "documentHashes": {
+        "certificateOfPharmaceuticalProduct": "0xcpp...xyz",
+        "gs1ProductIdentifierDatabaseRecord": "0xgs1...pdq",
+        "airWaybill": "0xawb...789",
+        "iotColdChainPackoutReport": "0xpack...002",
+        "iotTransitCheckpoint1Report": "0xiot...chk1"
+    },
+    "coldChainData": {
+        "requiredRange": "2°C - 8°C",
+        "lastReportedTemp": "4.1°C",
+        "lastReportedTimestamp": "2023-11-13T05:00:00Z",
+        "alerts": "None"
+    }
+  },
+  "riskAssessment": {
+    "overallRiskScore": 0.25,
+    "riskFactors": [
+      {"factor": "Cold Chain Breach (Spoilage)", "level": "Low", "mitigation": "Continuous IoT Monitoring by OraculoLogisticaFarma, Validated Containers"},
+      {"factor": "Vaccine Counterfeiting", "level": "Very Low", "mitigation": "Serial Number Verification by OraculoLogisticaFarma at Origin"},
+      {"factor": "Regulatory Import Delay", "level": "Medium", "mitigation": "Proactive Document Verification by OraculoLogisticaFarma"}
+    ]
+  },
+  "carbonEstimate": {
+    "totalKgCO2e": 3500.0,
+    "breakdown": {
+      "manufacturing": 500.0,
+      "specializedColdChainPackaging": 300.0,
+      "airFreightPharma": 2500.0,
+      "lastMileColdChain": 200.0
+    },
+    "calculationBasis": "Estimated based on specialized air freight & continuous active cooling requirements for international vaccine shipment."
+  }
+}

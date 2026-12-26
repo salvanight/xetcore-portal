@@ -1,0 +1,128 @@
+{
+  "caseName": "Ethically Sourced Cobalt Hydroxide Export (DRC to South Korea)",
+  "ftid": "FTID-COBALT-20231210-004",
+  "fincotermCode": "FT-FCA-COBALTDRC-REFINKR-USD10M-BANKGLCOM-ETHICOBALTTRACE-ASSAYCERT-V1.0",
+  "currentStatus": "AwaitingCarrierCollection",
+  "parties": {
+    "seller": "MineraResponsableAfr (DRC Cobalt Mines)",
+    "buyer": "RefineriaAsia (Seoul Cobalt Refinery)",
+    "financier": "BancoComercioGlobal",
+    "primaryOracle": "OraculoEticoMinero (EthiCobaltTrace)",
+    "qualityOracle": "LaboratorioAnalisis (GlobalTest Labs)"
+  },
+  "totalValue": {
+    "amount": 10000000,
+    "currency": "USD"
+  },
+  "milestones": [
+    {
+      "name": "FRN_ETHICAL_MINING_SITE_CERTIFIED_VALID",
+      "status": "Completed",
+      "timestamp": "2023-11-01T00:00:00Z",
+      "actor": "OraculoEticoMinero",
+      "details": "Site Audit Report Hash: 0xaudit...site1, CertID: ETHICOBALT-DRC-SITE1-2023"
+    },
+    {
+      "name": "FRN_BATCH_PRODUCTION_TRACEABILITY_INITIATED (Batch CB20231115A)",
+      "status": "Completed",
+      "timestamp": "2023-11-15T00:00:00Z",
+      "actor": "MineraResponsableAfr/OraculoEticoMinero",
+      "details": "Batch CB20231115A tagged (IoT GeoTags) and linked to certified site. DLT Record: 0xdlt...rec1"
+    },
+    {
+      "name": "FRN_PURCHASE_ORDER_CONFIRMED_FINANCING_APPROVED",
+      "status": "Completed",
+      "timestamp": "2023-11-20T00:00:00Z",
+      "actor": "BancoComercioGlobal/RefineriaAsia",
+      "details": "PO #PO123 for Batch CB20231115A. Financing Approved. (Advance to seller: Optional)"
+    },
+    {
+      "name": "FRN_QUALITY_ASSAY_PRE_SHIPMENT_PASSED",
+      "status": "Completed",
+      "timestamp": "2023-11-25T00:00:00Z",
+      "actor": "LaboratorioAnalisis/OraculoEticoMinero",
+      "details": "Assay Report (Batch CB20231115A) Hash: 0xassay...rep1. Cobalt Content: 35.2%, Purity: 99.8% - Meets Specs."
+    },
+    {
+      "name": "FRN_CARGO_READY_FOR_COLLECTION_FCA_PORT_DARESSALAAM",
+      "status": "Completed",
+      "timestamp": "2023-12-05T00:00:00Z",
+      "actor": "MineraResponsableAfr",
+      "details": "Batch CB20231115A (100 Tonnes) packaged, certified, assayed. Export Docs Prepared. Ready at Dar es Salaam Port Terminal X."
+    },
+    {
+      "name": "FRN_CARRIER_COLLECTION_CONFIRMED_AND_EXPORT_DOCS_VERIFIED",
+      "status": "Pending",
+      "timestamp": null,
+      "actor": "RefineriaAsiaCarrier/OraculoEticoMinero",
+      "details": "Awaiting collection by buyer's nominated carrier and export document validation."
+    },
+    {
+      "name": "Main Payment Release to Seller",
+      "status": "Pending",
+      "timestamp": null,
+      "actor": "BancoComercioGlobal",
+      "details": "Awaiting FRN_CARRIER_COLLECTION_CONFIRMED."
+    },
+    {
+      "name": "FRN_SHIPMENT_TRACEABILITY_DATA_UPLOADED",
+      "status": "Pending",
+      "timestamp": null,
+      "actor": "OraculoEticoMinero",
+      "details": "Awaiting final shipment details for digital passport."
+    }
+  ],
+  "oracleTriggers": [
+    {
+      "oracleName": "OraculoEticoMinero",
+      "triggeredFor": "FRN_ETHICAL_MINING_SITE_CERTIFIED_VALID",
+      "verificationDataHash": "0xaudit...site1",
+      "timestamp": "2023-11-01T00:00:00Z",
+      "outcome": "Ethical Site Certification Valid for Batch Origin"
+    },
+    {
+      "oracleName": "LaboratorioAnalisis (via OraculoEticoMinero)",
+      "triggeredFor": "FRN_QUALITY_ASSAY_PRE_SHIPMENT_PASSED",
+      "verificationDataHash": "0xassay...rep1",
+      "timestamp": "2023-11-25T00:00:00Z",
+      "outcome": "Assay Confirmed: Co 35.2%, Purity 99.8%"
+    }
+  ],
+  "traceability": {
+    "origin": "DRC Cobalt Mines - Site ID: KCC-SITE-004B (Certified Conflict-Free)",
+    "destination": "Seoul Cobalt Refinery, South Korea",
+    "currentLocation": "Port of Dar es Salaam, Tanzania - Terminal X (Awaiting Collection)",
+    "keyEvents": [
+      {"event": "Cobalt Ore Extracted (Area B2)", "timestamp": "2023-11-10T00:00:00Z", "location": "KCC-SITE-004B, DRC"},
+      {"event": "Processed to Cobalt Hydroxide (Batch CB20231115A)", "timestamp": "2023-11-14T00:00:00Z", "location": "Mine Processing Unit, DRC"},
+      {"event": "Ethical Audit Passed for Batch Origin", "timestamp": "2023-11-01T00:00:00Z", "location": "KCC-SITE-004B, DRC"},
+      {"event": "Quality Assay Completed", "timestamp": "2023-11-25T00:00:00Z", "location": "GlobalTest Labs (Sample from Port Warehouse)"},
+      {"event": "Cargo Moved to Port, Ready for FCA Handover", "timestamp": "2023-12-05T00:00:00Z", "location": "Dar es Salaam Port"}
+    ],
+    "documentHashes": {
+        "ethicalSiteCertificate": "0xaudit...site1",
+        "batchTraceabilityDLTRecord": "0xdlt...rec1",
+        "assayReport": "0xassay...rep1",
+        "exportPermitDRC": "0xexpDRC...777",
+        "certificateOfOrigin": "0xCoO...888"
+    }
+  },
+  "riskAssessment": {
+    "overallRiskScore": 0.60,
+    "riskFactors": [
+      {"factor": "Ethical Sourcing (Child Labor, Conflict)", "level": "Low", "mitigation": "OraculoEticoMinero Site Certification & Batch Traceability"},
+      {"factor": "Cobalt Quality (Impurity Levels)", "level": "Low", "mitigation": "Independent Lab Assay (FRN_QUALITY_ASSAY_PRE_SHIPMENT_PASSED)"},
+      {"factor": "Geopolitical/Logistics DRC to Tanzania Port", "level": "High", "mitigation": "Experienced Logistics, Security Escorts (assumed), FCA at Port"},
+      {"factor": "Buyer Default (Refinery to Bank)", "level": "Medium", "mitigation": "Bank's Credit Assessment of Refinery"}
+    ]
+  },
+  "carbonEstimate": {
+    "totalKgCO2e_per_tonne_hydroxide": 7500.0,
+    "breakdown": {
+      "miningAndProcessing": 6500.0,
+      "inlandTransportDRCToPort": 700.0,
+      "portHandlingExport": 300.0
+    },
+    "calculationBasis": "Estimated based on typical ASM cobalt operations in DRC, road transport, and port activities. Does not include ocean freight (covered by buyer under FCA)."
+  }
+}

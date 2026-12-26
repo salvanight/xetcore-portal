@@ -1,0 +1,135 @@
+{
+  "caseName": "Colombian Coffee Export (Fair Trade, Excelso Grade)",
+  "ftid": "FTID-COFFEE-20231026-001",
+  "fincotermCode": "FT-CIP-COFFEECOLHQ-ROTTERDAMNL-USD500K-BANKFINCOL-PRESHIP30-POSTSHIP40-POSTQUAL30-ORACLEQATRACE-V1.0",
+  "currentStatus": "ShippedAndFinanced",
+  "parties": {
+    "seller": "ExportadorCol (Café Andino Export)",
+    "buyer": "TostadorEur (Berlin Coffee Roasters)",
+    "financier": "BancoFinCol",
+    "primaryOracle": "OraculoCalidad (CertiCafeTrust)"
+  },
+  "totalValue": {
+    "amount": 500000,
+    "currency": "USD"
+  },
+  "milestones": [
+    {
+      "name": "FRN_CONTRACT_AGREED_AND_FINCOTERM_SET",
+      "status": "Completed",
+      "timestamp": "2023-10-01T10:00:00Z",
+      "actor": "ExportadorCol/TostadorEur",
+      "details": "Contract signed, Fincoterm parameters agreed."
+    },
+    {
+      "name": "FRN_PRESHIP_FINANCE_CONDITIONS_MET",
+      "status": "Completed",
+      "timestamp": "2023-10-05T14:30:00Z",
+      "actor": "OraculoCalidad",
+      "details": "Quality pre-assessment report hash: 0xabc...123. Fair Trade cert verified."
+    },
+    {
+      "name": "Pre-Shipment Finance Released (30%)",
+      "status": "Completed",
+      "timestamp": "2023-10-06T11:00:00Z",
+      "actor": "BancoFinCol",
+      "details": "USD 150,000 released to ExportadorCol."
+    },
+    {
+      "name": "FRN_SHIPMENT_VERIFIED_CIP",
+      "status": "Completed",
+      "timestamp": "2023-10-15T17:00:00Z",
+      "actor": "OraculoCalidad/LogisticsOracle",
+      "details": "e-B/L hash: 0xdef...456, Insurance cert hash: 0xghi...789 (CIP Rotterdam)"
+    },
+    {
+      "name": "FRN_QUALITY_AT_SHIPMENT_CONFIRMED",
+      "status": "Completed",
+      "timestamp": "2023-10-16T09:00:00Z",
+      "actor": "OraculoCalidad",
+      "details": "Pre-shipment inspection report hash: 0xjkl...012. IoT sensors for temp/humidity activated."
+    },
+    {
+      "name": "Post-Shipment Finance Released (40%)",
+      "status": "Completed",
+      "timestamp": "2023-10-17T10:00:00Z",
+      "actor": "BancoFinCol",
+      "details": "USD 200,000 released to ExportadorCol."
+    },
+    {
+      "name": "FRN_DELIVERY_AT_ROTTERDAM_CONFIRMED",
+      "status": "Pending",
+      "timestamp": null,
+      "actor": "LogisticsOracle/OraculoCalidad",
+      "details": "Awaiting proof of arrival and IoT transit report."
+    },
+    {
+      "name": "FRN_FINAL_QUALITY_INSPECTION_PASSED_ROTTERDAM",
+      "status": "Pending",
+      "timestamp": null,
+      "actor": "TostadorEur/OraculoCalidad",
+      "details": "Awaiting final quality check by buyer/oracle."
+    }
+  ],
+  "oracleTriggers": [
+    {
+      "oracleName": "OraculoCalidad",
+      "triggeredFor": "FRN_PRESHIP_FINANCE_CONDITIONS_MET",
+      "verificationDataHash": "0xabc...123",
+      "timestamp": "2023-10-05T14:30:00Z",
+      "outcome": "Quality Pre-Assessment Approved, FairTrade Verified"
+    },
+    {
+      "oracleName": "LogisticsOracle",
+      "triggeredFor": "FRN_SHIPMENT_VERIFIED_CIP",
+      "verificationDataHash": "0xdef...456",
+      "timestamp": "2023-10-15T17:00:00Z",
+      "outcome": "Shipment Documents Verified (CIP)"
+    },
+    {
+      "oracleName": "OraculoCalidad",
+      "triggeredFor": "FRN_QUALITY_AT_SHIPMENT_CONFIRMED",
+      "verificationDataHash": "0xjkl...012",
+      "timestamp": "2023-10-16T09:00:00Z",
+      "outcome": "Quality at Shipment Approved, IoT Activated"
+    }
+  ],
+  "traceability": {
+    "origin": "Antioquia Farms Cooperative, Colombia",
+    "destination": "Port of Rotterdam, Netherlands -> Berlin Roastery",
+    "currentLocation": "In Transit - Atlantic Ocean (Simulated GPS: 30.0000 N, -40.0000 W)",
+    "keyEvents": [
+      {"event": "Beans Processed & Aggregated at Cooperative", "timestamp": "2023-10-02T00:00:00Z", "location": "Antioquia, Colombia"},
+      {"event": "Quality Pre-Assessment by OraculoCalidad", "timestamp": "2023-10-05T00:00:00Z", "location": "ExportadorCol Warehouse"},
+      {"event": "Packed in Container, IoT activated", "timestamp": "2023-10-14T00:00:00Z", "location": "Port of Cartagena"},
+      {"event": "Goods Shipped (Vessel: COFFEEBEAN VOY987)", "timestamp": "2023-10-15T00:00:00Z", "location": "Port of Cartagena"}
+    ],
+    "documentHashes": {
+        "fairTradeCertificate": "0xftc...abc",
+        "organicCertificate": "0xorg...def",
+        "billOfLading": "0xdef...456",
+        "insuranceCertificate": "0xghi...789",
+        "qualityPreAssessmentReport": "0xabc...123",
+        "shipmentQualityReport": "0xjkl...012"
+    }
+  },
+  "riskAssessment": {
+    "overallRiskScore": 0.35,
+    "riskFactors": [
+      {"factor": "Coffee Quality Degradation (Transit)", "level": "Medium", "mitigation": "IoT Temp/Humidity Monitoring, Quality Oracle at Destination"},
+      {"factor": "Payment Default (Buyer to Bank)", "level": "Low", "mitigation": "Bank's Buyer Assessment, LC (Conceptual)"},
+      {"factor": "Logistics Delay", "level": "Medium", "mitigation": "Tracked Shipment, Experienced Logistics Provider"}
+    ]
+  },
+  "carbonEstimate": {
+    "totalKgCO2e": 180.5,
+    "breakdown": {
+      "farming": 20.0,
+      "processing": 10.5,
+      "transportToPort": 15.0,
+      "oceanFreight": 125.0,
+      "other": 10.0
+    },
+    "calculationBasis": "Estimated based on typical values for certified coffee, standard container freight from Colombia to Rotterdam."
+  }
+}

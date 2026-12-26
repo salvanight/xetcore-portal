@@ -1,0 +1,125 @@
+{
+  "caseName": "Utility-Scale Solar Farm Components Procurement (100MW Project)",
+  "ftid": "FTID-SOLAR-20231115-002",
+  "fincotermCode": "FT-CIP-SOLARPNLASIA-DEVCLATACAMA-USD50M-BIGLOBAL-ECASINOSURE-PVTECHCERTIFY-PRODPHASED-SHIPINSTALL-V1.0",
+  "currentStatus": "ProductionMilestone2Achieved",
+  "parties": {
+    "seller": "FabricantePanelesAsia (SolarPanel Inc.)",
+    "buyer": "DesarrolladorSolarLatam (Latam Renewables)",
+    "financier": "BancoInversionistaGlobal (Global Project Finance Bank)",
+    "guarantor": "AgenciaCreditoExportacion (SinoSure)",
+    "primaryOracle": "OraculoInspeccionTecnica (PVTechCertify)"
+  },
+  "totalValue": {
+    "amount": 50000000,
+    "currency": "USD"
+  },
+  "milestones": [
+    {
+      "name": "FRN_PROJECT_FINANCING_COMMITTED_AND_SUPPLY_AGREEMENT_EFFECTIVE",
+      "status": "Completed",
+      "timestamp": "2023-09-01T10:00:00Z",
+      "actor": "BancoInversionistaGlobal/DesarrolladorSolarLatam",
+      "details": "Financing and Supply Agreements active. ECA Guarantee confirmed."
+    },
+    {
+      "name": "FRN_PRODUCTION_BATCH_1_QUALITY_VERIFIED_30PCT",
+      "status": "Completed",
+      "timestamp": "2023-10-15T11:00:00Z",
+      "actor": "OraculoInspeccionTecnica",
+      "details": "Factory audit and 30% production QC passed. Report hash: 0xp30...abc"
+    },
+    {
+      "name": "Payment for Production Milestone 1 (e.g., 25%)",
+      "status": "Completed",
+      "timestamp": "2023-10-16T14:00:00Z",
+      "actor": "BancoInversionistaGlobal",
+      "details": "USD 12,500,000 released to FabricantePanelesAsia."
+    },
+    {
+      "name": "FRN_PRODUCTION_BATCH_2_QUALITY_VERIFIED_70PCT",
+      "status": "Completed",
+      "timestamp": "2023-11-10T16:00:00Z",
+      "actor": "OraculoInspeccionTecnica",
+      "details": "70% production QC passed. Report hash: 0xp70...def"
+    },
+    {
+      "name": "Payment for Production Milestone 2 (e.g., 30%)",
+      "status": "Completed",
+      "timestamp": "2023-11-11T09:30:00Z",
+      "actor": "BancoInversionistaGlobal",
+      "details": "USD 15,000,000 released to FabricantePanelesAsia."
+    },
+    {
+      "name": "FRN_FINAL_PRODUCTION_PRE_SHIPMENT_INSPECTION_PASSED_100PCT",
+      "status": "Pending",
+      "timestamp": null,
+      "actor": "OraculoInspeccionTecnica",
+      "details": "Awaiting final inspection of all panels before shipment."
+    },
+    {
+      "name": "FRN_SHIPMENT_VERIFIED_CIP_PROJECTSITE_INSURANCE_ACTIVE",
+      "status": "Pending",
+      "timestamp": null,
+      "actor": "FabricantePanelesAsia/OraculoInspeccionTecnica",
+      "details": "Awaiting shipment and insurance confirmation."
+    },
+    {
+      "name": "FRN_DELIVERY_AT_PROJECT_SITE_CONFIRMED",
+      "status": "Pending",
+      "timestamp": null,
+      "actor": "DesarrolladorSolarLatam/OraculoInspeccionTecnica",
+      "details": "Awaiting confirmation of panel arrival at Atacama site."
+    }
+  ],
+  "oracleTriggers": [
+    {
+      "oracleName": "OraculoInspeccionTecnica",
+      "triggeredFor": "FRN_PRODUCTION_BATCH_1_QUALITY_VERIFIED_30PCT",
+      "verificationDataHash": "0xp30...abc",
+      "timestamp": "2023-10-15T11:00:00Z",
+      "outcome": "Production Milestone 1 (30%) Quality Approved"
+    },
+    {
+      "oracleName": "OraculoInspeccionTecnica",
+      "triggeredFor": "FRN_PRODUCTION_BATCH_2_QUALITY_VERIFIED_70PCT",
+      "verificationDataHash": "0xp70...def",
+      "timestamp": "2023-11-10T16:00:00Z",
+      "outcome": "Production Milestone 2 (70%) Quality Approved"
+    }
+  ],
+  "traceability": {
+    "origin": "Solar Panel Manufacturing Plant, China",
+    "destination": "Utility-Scale Solar Farm, Atacama Desert, Chile",
+    "currentLocation": "Manufacturing Plant (70% production complete)",
+    "keyEvents": [
+      {"event": "Supply Agreement Signed", "timestamp": "2023-08-20T00:00:00Z", "location": "N/A"},
+      {"event": "ECA Guarantee Confirmed", "timestamp": "2023-08-25T00:00:00Z", "location": "N/A"},
+      {"event": "Production Batch 1 (30%) Verified", "timestamp": "2023-10-15T00:00:00Z", "location": "Factory, China"},
+      {"event": "Production Batch 2 (70%) Verified", "timestamp": "2023-11-10T00:00:00Z", "location": "Factory, China"}
+    ],
+    "documentHashes": {
+        "supplyAgreement": "0xsa...001",
+        "ecaGuaranteePolicy": "0xeca...002",
+        "factoryAuditReportMilestone1": "0xfa1...003",
+        "qcReportMilestone2": "0xqc2...004"
+    }
+  },
+  "riskAssessment": {
+    "overallRiskScore": 0.30,
+    "riskFactors": [
+      {"factor": "Manufacturing Quality Defects", "level": "Low", "mitigation": "Phased inspections by OraculoInspeccionTecnica"},
+      {"factor": "Project Financing Disbursement Delays", "level": "Low", "mitigation": "Automated triggers via Fincoterm Smart Contract"},
+      {"factor": "Logistics & Delivery to Remote Site", "level": "Medium", "mitigation": "CIP terms, Experienced Shipper, Insurance"}
+    ]
+  },
+  "carbonEstimate": {
+    "totalKgCO2e_per_MW_capacity": 450000,
+    "breakdown_per_MW": {
+      "panelManufacturingEmbodied": 400000,
+      "transportation": 45000,
+      "siteLogistics": 5000
+    },
+    "calculationBasis": "Estimated based on industry averages for monocrystalline PERC panel production and sea freight (China to Chile)."
+  }
+}
