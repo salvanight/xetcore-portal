@@ -11,8 +11,10 @@ import {
 } from "lucide-react";
 import { Link } from "../lib/router";
 import { api, type BlogPost, type HealthResponse } from "../lib/api";
+import { useI18n } from "../lib/i18n";
 
 export function HomePage() {
+  const { t } = useI18n();
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -30,50 +32,60 @@ export function HomePage() {
     };
   }, []);
 
+  const guildCount = Object.keys(health?.guildRouter || {}).length;
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
-      {/* Hero */}
-      <section className="space-y-6">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-secondary/60 text-xs font-medium">
-          <Radio className={`w-3.5 h-3.5 ${health?.status === "ok" ? "text-emerald-500" : "text-amber-500"}`} />
-          <span>
-            {health?.status === "ok"
-              ? `Relayer Dual-L3 en línea · ${Object.keys(health.guildRouter || {}).length} gremios activos`
-              : "Plataforma de desarrollo y comunidad XETCore"}
-          </span>
+      {/* Hero with Official XETCore Logo */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="lg:col-span-8 space-y-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-secondary/60 text-xs font-medium">
+            <Radio className={`w-3.5 h-3.5 ${health?.status === "ok" ? "text-emerald-500" : "text-amber-500"}`} />
+            <span>
+              {health?.status === "ok"
+                ? t.home.relayerOnline.replace("{count}", String(guildCount))
+                : t.home.relayerFallback}
+            </span>
+          </div>
+
+          <div className="space-y-4">
+            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">{t.home.heroTitle}</h1>
+            <p className="text-lg text-muted-foreground">{t.home.heroDesc}</p>
+          </div>
+
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Link
+              to="/dashboard"
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90"
+            >
+              <LayoutDashboard className="w-4 h-4" />
+              {t.home.ctaDashboard}
+            </Link>
+            <Link
+              to="/tokens"
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-lg border border-border bg-card hover:bg-secondary text-sm font-medium"
+            >
+              <Coins className="w-4 h-4" />
+              {t.home.ctaTokens}
+            </Link>
+            <Link
+              to="/docs"
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-lg border border-border bg-card hover:bg-secondary text-sm font-medium"
+            >
+              <BookOpen className="w-4 h-4" />
+              {t.home.ctaDocs}
+            </Link>
+          </div>
         </div>
 
-        <div className="max-w-3xl space-y-4">
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">
-            XETCore — Infraestructura Dual-L3, Fincoterms y Comunidad
-          </h1>
-          <p className="text-lg text-muted-foreground">
-            Plataforma unificada de desarrollo para finanzas del comercio internacional (Fincoterms), oráculos optimistas con meta-transacciones, XET-A1 / θ̂Lang, mercado de tokens y gobernanza DAO.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-3 pt-2">
-          <Link
-            to="/dashboard"
-            className="inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90"
-          >
-            <LayoutDashboard className="w-4 h-4" />
-            Abrir Fincoterm Dashboard
-          </Link>
-          <Link
-            to="/tokens"
-            className="inline-flex items-center gap-2 h-11 px-5 rounded-lg border border-border bg-card hover:bg-secondary text-sm font-medium"
-          >
-            <Coins className="w-4 h-4" />
-            Mercado de Tokens
-          </Link>
-          <Link
-            to="/docs"
-            className="inline-flex items-center gap-2 h-11 px-5 rounded-lg border border-border bg-card hover:bg-secondary text-sm font-medium"
-          >
-            <BookOpen className="w-4 h-4" />
-            Documentación
-          </Link>
+        <div className="lg:col-span-4 flex justify-center lg:justify-end">
+          <div className="relative p-3 rounded-2xl bg-black/95 border border-emerald-500/40 shadow-[0_0_40px_rgba(24,255,0,0.18)]">
+            <img
+              src="/xetcore-logo.jpg"
+              alt="XETCore Brand Emblem"
+              className="w-48 h-48 sm:w-56 sm:h-56 rounded-xl object-cover"
+            />
+          </div>
         </div>
       </section>
 
@@ -81,60 +93,58 @@ export function HomePage() {
       <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="rounded-xl border border-border bg-card p-5 space-y-2">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>L3 Optimista (Arbitrum)</span>
+            <span>{t.home.cardArbTitle}</span>
             <Activity className="w-4 h-4" />
           </div>
           <p className="text-xl font-bold">
             {health?.networks?.arbitrum?.latestBlock && health.networks.arbitrum.latestBlock !== "unreachable"
-              ? `Bloque #${health.networks.arbitrum.latestBlock}`
+              ? `${health.networks.arbitrum.latestBlock}`
               : "Arbitrum Orbit"}
           </p>
-          <p className="text-xs text-muted-foreground">Alto valor · Pruebas de fraude</p>
+          <p className="text-xs text-muted-foreground">{t.home.cardArbSub}</p>
         </div>
 
         <div className="rounded-xl border border-border bg-card p-5 space-y-2">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>L3 Rápida (Polygon / ZK)</span>
+            <span>{t.home.cardPolTitle}</span>
             <ShieldCheck className="w-4 h-4" />
           </div>
           <p className="text-xl font-bold">
             {health?.networks?.polygon?.latestBlock && health.networks.polygon.latestBlock !== "unreachable"
-              ? `Bloque #${health.networks.polygon.latestBlock}`
+              ? `${health.networks.polygon.latestBlock}`
               : "Polygon / ZK Stack"}
           </p>
-          <p className="text-xs text-muted-foreground">Finalidad 2–5s · Alta frecuencia</p>
+          <p className="text-xs text-muted-foreground">{t.home.cardPolSub}</p>
         </div>
 
         <Link to="/dao" className="rounded-xl border border-border bg-card p-5 space-y-2 hover:bg-secondary/40 transition-colors">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>DAO XETCore</span>
+            <span>{t.home.cardDaoTitle}</span>
             <Vote className="w-4 h-4" />
           </div>
-          <p className="text-xl font-bold">4,328 Miembros</p>
-          <p className="text-xs text-muted-foreground">Propuestas XIP y votación on-chain</p>
+          <p className="text-xl font-bold">{t.home.cardDaoVal}</p>
+          <p className="text-xs text-muted-foreground">{t.home.cardDaoSub}</p>
         </Link>
 
         <Link to="/dashboard" className="rounded-xl border border-border bg-card p-5 space-y-2 hover:bg-secondary/40 transition-colors">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Fincoterm Dashboard</span>
+            <span>{t.home.cardDashTitle}</span>
             <LayoutDashboard className="w-4 h-4" />
           </div>
-          <p className="text-xl font-bold">4 Casos de Estudio</p>
-          <p className="text-xs text-muted-foreground">Trazabilidad, Riesgo y Huella CO₂</p>
+          <p className="text-xl font-bold">{t.home.cardDashVal}</p>
+          <p className="text-xs text-muted-foreground">{t.home.cardDashSub}</p>
         </Link>
       </section>
 
-      {/* XETCore Blog Section (matching v0 home layout, now populated!) */}
+      {/* XETCore Blog Section */}
       <section className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-3xl font-bold tracking-tight">XETCore Blog</h2>
-            <p className="text-muted-foreground">
-              Últimas noticias y actualizaciones sobre la plataforma XETCore, tecnologías emergentes y más.
-            </p>
+            <h2 className="text-3xl font-bold tracking-tight">{t.home.blogTitle}</h2>
+            <p className="text-muted-foreground">{t.home.blogSub}</p>
           </div>
           <Link to="/publicaciones" className="inline-flex items-center gap-1.5 text-sm font-medium hover:underline">
-            Ver todas las publicaciones <ArrowRight className="w-4 h-4" />
+            {t.home.blogAll} <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 

@@ -10,26 +10,20 @@ import {
   X,
   Cookie,
   ChevronDown,
-  Layers,
+  Globe,
 } from "lucide-react";
 import { Link, useRouter } from "../lib/router";
 import { useTheme, type ThemeMode } from "../lib/theme";
 import { useAuth } from "../lib/auth";
-
-const NAV_ITEMS = [
-  { label: "Inicio", to: "/" },
-  { label: "Dashboard", to: "/dashboard" },
-  { label: "Tokens", to: "/tokens" },
-  { label: "Blog", to: "/publicaciones" },
-  { label: "Documentación", to: "/docs" },
-  { label: "DAO", to: "/dao" },
-];
+import { useI18n, type Lang } from "../lib/i18n";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { pathname, navigate } = useRouter();
   const { theme, setTheme } = useTheme();
   const { user, logout } = useAuth();
+  const { lang, setLang, t } = useI18n();
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cookieOpen, setCookieOpen] = useState(() => {
     try {
@@ -44,6 +38,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
     analytics: true,
     marketing: false,
   });
+
+  const navItems = [
+    { label: t.nav.home, to: "/" },
+    { label: t.nav.dashboard, to: "/dashboard" },
+    { label: t.nav.tokens, to: "/tokens" },
+    { label: t.nav.blog, to: "/publicaciones" },
+    { label: t.nav.docs, to: "/docs" },
+    { label: t.nav.dao, to: "/dao" },
+  ];
+
+  const langOptions: { id: Lang; short: string; label: string }[] = [
+    { id: "es", short: "ES", label: "Español" },
+    { id: "en", short: "EN", label: "English" },
+    { id: "zh", short: "中文", label: "简体中文" },
+  ];
 
   const saveCookies = (mode: "all" | "essential" | "custom") => {
     const payload =
@@ -71,32 +80,34 @@ export function Layout({ children }: { children: React.ReactNode }) {
     );
 
   const themeOptions: { id: ThemeMode; label: string; icon: React.ReactNode }[] = [
-    { id: "light", label: "Claro", icon: <Sun className="w-4 h-4" /> },
-    { id: "dark", label: "Oscuro", icon: <Moon className="w-4 h-4" /> },
-    { id: "terminal", label: "Terminal", icon: <Terminal className="w-4 h-4" /> },
+    { id: "light", label: t.nav.themeLight, icon: <Sun className="w-4 h-4" /> },
+    { id: "dark", label: t.nav.themeDark, icon: <Moon className="w-4 h-4" /> },
+    { id: "terminal", label: t.nav.themeTerminal, icon: <Terminal className="w-4 h-4" /> },
   ];
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground overflow-x-hidden">
       {/* Sticky Top Navbar */}
       <header className="sticky top-0 z-40 w-full border-b border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           {/* Brand */}
-          <div className="flex items-center gap-6">
-            <Link to="/" className="flex items-center gap-2 font-bold text-lg tracking-tight">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary text-primary-foreground">
-                <Layers className="w-4 h-4" />
-              </span>
+          <div className="flex items-center gap-5 min-w-0">
+            <Link to="/" className="flex items-center gap-2.5 font-bold text-lg tracking-tight shrink-0">
+              <img
+                src="/xetcore-logo.jpg"
+                alt="XETCore Logo"
+                className="w-9 h-9 rounded-lg object-cover border border-emerald-500/40 shadow-[0_0_12px_rgba(24,255,0,0.22)]"
+              />
               <span>XETCore</span>
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-1">
-              {NAV_ITEMS.map((item) => (
+            <nav className="hidden lg:flex items-center gap-1">
+              {navItems.map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                     isActive(item.to)
                       ? "bg-secondary text-foreground"
                       : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
@@ -109,18 +120,64 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Language Selector */}
+            <div className="relative">
+              <button
+                type="button"
+                aria-label={t.nav.selectLang}
+                onClick={() => {
+                  setLangMenuOpen((v) => !v);
+                  setThemeMenuOpen(false);
+                }}
+                className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-md border border-border bg-background hover:bg-secondary text-xs sm:text-sm font-medium transition-colors"
+              >
+                <Globe className="w-4 h-4" />
+                <span>{langOptions.find((o) => o.id === lang)?.short}</span>
+                <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+              </button>
+
+              {langMenuOpen && (
+                <div
+                  className="absolute right-0 mt-2 w-36 rounded-lg border border-border bg-popover text-popover-foreground shadow-lg p-1 z-50"
+                  onMouseLeave={() => setLangMenuOpen(false)}
+                >
+                  {langOptions.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setLang(opt.id);
+                        setLangMenuOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-md transition-colors ${
+                        lang === opt.id
+                          ? "bg-secondary font-semibold text-foreground"
+                          : "hover:bg-secondary/60 text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      <span className="text-xs opacity-60">{opt.short}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* Theme Selector */}
             <div className="relative">
               <button
                 type="button"
-                aria-label="Seleccionar tema"
-                onClick={() => setThemeMenuOpen((v) => !v)}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-border bg-background hover:bg-secondary text-sm font-medium transition-colors"
+                aria-label={t.nav.selectTheme}
+                onClick={() => {
+                  setThemeMenuOpen((v) => !v);
+                  setLangMenuOpen(false);
+                }}
+                className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-md border border-border bg-background hover:bg-secondary text-xs sm:text-sm font-medium transition-colors"
               >
                 {themeIcon}
-                <span className="hidden sm:inline capitalize">
-                  {theme === "light" ? "Claro" : theme === "dark" ? "Oscuro" : "Terminal"}
+                <span className="hidden sm:inline">
+                  {theme === "light" ? t.nav.themeLight : theme === "dark" ? t.nav.themeDark : t.nav.themeTerminal}
                 </span>
                 <ChevronDown className="w-3.5 h-3.5 opacity-60" />
               </button>
@@ -153,7 +210,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
 
             <a
-              href="https://github.com/salvanight/Xetcore-ecosystem"
+              href="https://github.com/salvanight/xetcore-portal"
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub"
@@ -178,8 +235,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={logout}
-                  aria-label="Cerrar sesión"
-                  title="Cerrar sesión"
+                  aria-label={t.nav.logout}
+                  title={t.nav.logout}
                   className="inline-flex items-center justify-center w-9 h-9 rounded-md border border-border hover:bg-secondary"
                 >
                   <LogOut className="w-4 h-4" />
@@ -188,17 +245,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
             ) : (
               <Link
                 to="/login"
-                className="inline-flex items-center justify-center h-9 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity whitespace-nowrap"
+                className="inline-flex items-center justify-center h-9 px-3.5 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity whitespace-nowrap"
               >
-                Iniciar sesión
+                {t.nav.login}
               </Link>
             )}
 
             <button
               type="button"
-              aria-label="Abrir menú"
+              aria-label="Menu"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-md border border-border hover:bg-secondary"
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md border border-border hover:bg-secondary"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -207,8 +264,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
         {/* Mobile Nav */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-border bg-background px-4 py-3 space-y-1">
-            {NAV_ITEMS.map((item) => (
+          <div className="lg:hidden border-t border-border bg-background px-4 py-3 space-y-1">
+            {navItems.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
@@ -232,59 +289,61 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="space-y-3">
-              <div className="flex items-center gap-2 font-bold text-lg">
-                <Layers className="w-5 h-5" />
+              <div className="flex items-center gap-2.5 font-bold text-lg">
+                <img
+                  src="/xetcore-logo.jpg"
+                  alt="XETCore Logo"
+                  className="w-8 h-8 rounded-lg object-cover border border-emerald-500/40"
+                />
                 <span>XETCore</span>
               </div>
-              <p className="text-sm text-muted-foreground">
-                Plataforma de desarrollo, finanzas del comercio internacional (Fincoterms) e infraestructura Dual-L3 para tecnologías emergentes.
-              </p>
+              <p className="text-sm text-muted-foreground">{t.footer.bio}</p>
               <div className="flex items-center gap-3 pt-1 text-sm text-muted-foreground">
-                <a href="https://github.com/salvanight/Xetcore-ecosystem" target="_blank" rel="noreferrer" className="hover:text-foreground">
+                <a href="https://github.com/salvanight/xetcore-portal" target="_blank" rel="noreferrer" className="hover:text-foreground">
                   GitHub
                 </a>
                 <span>•</span>
                 <Link to="/soporte" className="hover:text-foreground">
-                  Soporte
+                  {t.footer.support}
                 </Link>
               </div>
             </div>
 
             <div>
-              <h3 className="font-semibold text-sm mb-3">Plataforma</h3>
+              <h3 className="font-semibold text-sm mb-3">{t.footer.platform}</h3>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><Link to="/dashboard" className="hover:text-foreground">Fincoterm Dashboard</Link></li>
-                <li><Link to="/tokens" className="hover:text-foreground">Tokens</Link></li>
-                <li><Link to="/publicaciones" className="hover:text-foreground">Blog</Link></li>
-                <li><Link to="/docs" className="hover:text-foreground">Documentación</Link></li>
-                <li><Link to="/dao" className="hover:text-foreground">DAO</Link></li>
+                <li><Link to="/dashboard" className="hover:text-foreground">{t.dashboard.title}</Link></li>
+                <li><Link to="/tokens" className="hover:text-foreground">{t.nav.tokens}</Link></li>
+                <li><Link to="/publicaciones" className="hover:text-foreground">{t.nav.blog}</Link></li>
+                <li><Link to="/docs" className="hover:text-foreground">{t.nav.docs}</Link></li>
+                <li><Link to="/dao" className="hover:text-foreground">{t.nav.dao}</Link></li>
               </ul>
             </div>
 
             <div>
-              <h3 className="font-semibold text-sm mb-3">Recursos</h3>
+              <h3 className="font-semibold text-sm mb-3">{t.footer.resources}</h3>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><Link to="/docs/guias/primeros-pasos" className="hover:text-foreground">Guías</Link></li>
-                <li><Link to="/docs/tutoriales/integrar-xet-a1" className="hover:text-foreground">Tutoriales</Link></li>
-                <li><Link to="/docs/api/rest" className="hover:text-foreground">API REST & Relayer</Link></li>
-                <li><Link to="/docs/ejemplos" className="hover:text-foreground">Ejemplos</Link></li>
-                <li><Link to="/docs/faq" className="hover:text-foreground">Preguntas frecuentes</Link></li>
+                <li><Link to="/docs/guias/primeros-pasos" className="hover:text-foreground">{t.footer.guides}</Link></li>
+                <li><Link to="/docs/tutoriales/integrar-xet-a1" className="hover:text-foreground">{t.footer.tutorials}</Link></li>
+                <li><Link to="/docs/api/rest" className="hover:text-foreground">{t.footer.apiRest}</Link></li>
+                <li><Link to="/docs/ejemplos" className="hover:text-foreground">{t.footer.examples}</Link></li>
+                <li><Link to="/docs/faq" className="hover:text-foreground">{t.footer.faq}</Link></li>
               </ul>
             </div>
 
             <div>
-              <h3 className="font-semibold text-sm mb-3">Legal</h3>
+              <h3 className="font-semibold text-sm mb-3">{t.footer.legal}</h3>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><Link to="/privacidad" className="hover:text-foreground">Política de privacidad</Link></li>
-                <li><Link to="/terminos" className="hover:text-foreground">Términos de servicio</Link></li>
-                <li><Link to="/politica-cookies" className="hover:text-foreground">Política de cookies</Link></li>
-                <li><Link to="/soporte" className="hover:text-foreground">Centro de soporte</Link></li>
+                <li><Link to="/privacidad" className="hover:text-foreground">{t.footer.privacy}</Link></li>
+                <li><Link to="/terminos" className="hover:text-foreground">{t.footer.terms}</Link></li>
+                <li><Link to="/politica-cookies" className="hover:text-foreground">{t.footer.cookies}</Link></li>
+                <li><Link to="/soporte" className="hover:text-foreground">{t.footer.supportCenter}</Link></li>
               </ul>
             </div>
           </div>
 
           <div className="border-t border-border mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
-            <p>© 2026 XETCore. Todos los derechos reservados.</p>
+            <p>{t.footer.rights}</p>
             <p>Dual-L3 Ecosystem · Arbitrum Orbit &amp; ZK Stack</p>
           </div>
         </div>
@@ -296,11 +355,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2 font-semibold text-sm">
               <Cookie className="w-4 h-4" />
-              <span>Configuración de cookies</span>
+              <span>{t.cookie.title}</span>
             </div>
             <button
               type="button"
-              aria-label="Cerrar"
+              aria-label="Close"
               onClick={() => saveCookies("essential")}
               className="text-muted-foreground hover:text-foreground"
             >
@@ -308,20 +367,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </button>
           </div>
           <p className="text-xs text-muted-foreground">
-            Usamos cookies esenciales para guardar tu tema y sesión de wallet, y cookies opcionales para mejorar el ecosistema.{" "}
+            {t.cookie.desc}{" "}
             <Link to="/politica-cookies" className="underline text-foreground">
-              Más información sobre cookies
+              {t.cookie.more}
             </Link>
           </p>
 
           {cookieDetails && (
             <div className="space-y-2 pt-2 border-t border-border text-xs">
               <label className="flex items-center justify-between">
-                <span>Cookies necesarias (siempre activas)</span>
+                <span>{t.cookie.necessary}</span>
                 <input type="checkbox" checked disabled />
               </label>
               <label className="flex items-center justify-between cursor-pointer">
-                <span>Cookies funcionales</span>
+                <span>{t.cookie.functional}</span>
                 <input
                   type="checkbox"
                   checked={cookiePrefs.functional}
@@ -329,7 +388,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 />
               </label>
               <label className="flex items-center justify-between cursor-pointer">
-                <span>Cookies analíticas</span>
+                <span>{t.cookie.analytics}</span>
                 <input
                   type="checkbox"
                   checked={cookiePrefs.analytics}
@@ -337,7 +396,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 />
               </label>
               <label className="flex items-center justify-between cursor-pointer">
-                <span>Cookies de marketing</span>
+                <span>{t.cookie.marketing}</span>
                 <input
                   type="checkbox"
                   checked={cookiePrefs.marketing}
@@ -353,14 +412,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
               onClick={() => setCookieDetails((v) => !v)}
               className="text-xs px-2.5 py-1.5 rounded-md border border-border hover:bg-secondary"
             >
-              {cookieDetails ? "Ocultar detalles" : "Mostrar detalles"}
+              {cookieDetails ? t.cookie.hideDetails : t.cookie.showDetails}
             </button>
             <button
               type="button"
               onClick={() => saveCookies("essential")}
               className="text-xs px-2.5 py-1.5 rounded-md border border-border hover:bg-secondary"
             >
-              Solo esenciales
+              {t.cookie.onlyEssential}
             </button>
             {cookieDetails && (
               <button
@@ -368,7 +427,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 onClick={() => saveCookies("custom")}
                 className="text-xs px-2.5 py-1.5 rounded-md border border-border hover:bg-secondary"
               >
-                Guardar preferencias
+                {t.cookie.savePrefs}
               </button>
             )}
             <button
@@ -376,7 +435,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               onClick={() => saveCookies("all")}
               className="text-xs px-3 py-1.5 rounded-md bg-primary text-primary-foreground font-medium hover:opacity-90"
             >
-              Aceptar todas
+              {t.cookie.acceptAll}
             </button>
           </div>
         </div>

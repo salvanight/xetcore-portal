@@ -2,8 +2,10 @@ import React, { useEffect, useState } from "react";
 import { ArrowLeft, Calendar, Clock, Eye, Mail, Search, Tag } from "lucide-react";
 import { Link } from "../lib/router";
 import { api, type BlogPost } from "../lib/api";
+import { useI18n } from "../lib/i18n";
 
 export function BlogPage({ category, slug }: { category?: string; slug?: string }) {
+  const { t } = useI18n();
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [categories, setCategories] = useState<{ name: string; count: number }[]>([]);
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
@@ -55,7 +57,7 @@ export function BlogPage({ category, slug }: { category?: string; slug?: string 
       setNewsletterMsg(res.message);
       setNewsletterEmail("");
     } catch (err) {
-      setNewsletterMsg(err instanceof Error ? err.message : "Error al suscribirse");
+      setNewsletterMsg(err instanceof Error ? err.message : "Error");
     }
   };
 
@@ -70,9 +72,9 @@ export function BlogPage({ category, slug }: { category?: string; slug?: string 
     if (!selectedPost) {
       return (
         <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-          <h1 className="text-2xl font-bold">Publicación no encontrada</h1>
+          <h1 className="text-2xl font-bold">{t.blog.notFound}</h1>
           <Link to="/publicaciones" className="text-sm underline">
-            Volver al Blog
+            {t.blog.backBlog}
           </Link>
         </div>
       );
@@ -80,7 +82,7 @@ export function BlogPage({ category, slug }: { category?: string; slug?: string 
     return (
       <article className="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-8">
         <Link to="/publicaciones" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="w-4 h-4" /> Volver a publicaciones
+          <ArrowLeft className="w-4 h-4" /> {t.blog.back}
         </Link>
         <div className="space-y-4">
           <span className="px-3 py-1 rounded-full bg-secondary text-secondary-foreground text-xs font-medium">
@@ -96,7 +98,7 @@ export function BlogPage({ category, slug }: { category?: string; slug?: string 
               <Clock className="w-3.5 h-3.5" /> {selectedPost.readTime}
             </span>
             <span className="inline-flex items-center gap-1">
-              <Eye className="w-3.5 h-3.5" /> {selectedPost.views} lecturas
+              <Eye className="w-3.5 h-3.5" /> {selectedPost.views} {t.blog.reads}
             </span>
           </div>
         </div>
@@ -106,9 +108,9 @@ export function BlogPage({ category, slug }: { category?: string; slug?: string 
           ))}
         </div>
         <div className="flex flex-wrap gap-2 pt-4 border-t border-border">
-          {selectedPost.tags.map((t) => (
-            <span key={t} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-secondary text-xs">
-              <Tag className="w-3 h-3" /> {t}
+          {selectedPost.tags.map((tag) => (
+            <span key={tag} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-secondary text-xs">
+              <Tag className="w-3 h-3" /> {tag}
             </span>
           ))}
         </div>
@@ -121,11 +123,9 @@ export function BlogPage({ category, slug }: { category?: string; slug?: string 
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-3xl font-bold tracking-tight">
-            Blog {category ? `· ${decodeURIComponent(category)}` : ""}
+            {t.blog.title} {category ? `· ${decodeURIComponent(category)}` : ""}
           </h1>
-          <p className="text-muted-foreground">
-            Artículos técnicos sobre Dual-L3, Fincoterms, XET-A1, θ̂Lang, ATP Terminal y gobernanza DAO.
-          </p>
+          <p className="text-muted-foreground">{t.blog.subtitle}</p>
         </div>
         <div className="relative w-full sm:w-72">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -133,22 +133,21 @@ export function BlogPage({ category, slug }: { category?: string; slug?: string 
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar artículos..."
+            placeholder={t.blog.searchPlaceholder}
             className="w-full h-10 pl-9 pr-3 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Posts Column */}
         <div className="lg:col-span-3 space-y-5">
           {loading ? (
             [1, 2, 3].map((i) => <div key={i} className="h-44 rounded-xl border border-border bg-card animate-pulse" />)
           ) : posts.length === 0 ? (
             <div className="rounded-xl border border-border bg-card p-10 text-center space-y-3">
-              <p className="text-muted-foreground">No se encontraron publicaciones para este filtro.</p>
+              <p className="text-muted-foreground">{t.blog.noResults}</p>
               <Link to="/publicaciones" className="text-sm underline">
-                Ver todas las publicaciones
+                {t.blog.seeAll}
               </Link>
             </div>
           ) : (
@@ -182,10 +181,9 @@ export function BlogPage({ category, slug }: { category?: string; slug?: string 
           )}
         </div>
 
-        {/* Sidebar */}
         <aside className="space-y-6">
           <div className="rounded-xl border border-border bg-card p-5 space-y-3">
-            <h3 className="font-semibold text-sm">Categorías</h3>
+            <h3 className="font-semibold text-sm">{t.blog.categories}</h3>
             <ul className="space-y-1.5 text-sm">
               <li>
                 <Link
@@ -194,7 +192,7 @@ export function BlogPage({ category, slug }: { category?: string; slug?: string 
                     !category ? "bg-secondary font-medium" : "text-muted-foreground hover:bg-secondary/50"
                   }`}
                 >
-                  <span>Todas</span>
+                  <span>{t.blog.all}</span>
                 </Link>
               </li>
               {categories.map((c) => {
@@ -219,25 +217,23 @@ export function BlogPage({ category, slug }: { category?: string; slug?: string 
           <div className="rounded-xl border border-border bg-card p-5 space-y-3">
             <div className="flex items-center gap-2 font-semibold text-sm">
               <Mail className="w-4 h-4" />
-              <span>Suscríbete</span>
+              <span>{t.blog.subscribeTitle}</span>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Recibe lanzamientos del ecosistema XETCore y propuestas DAO en tu correo.
-            </p>
+            <p className="text-xs text-muted-foreground">{t.blog.subscribeDesc}</p>
             <form onSubmit={handleSubscribe} className="space-y-2">
               <input
                 type="email"
                 required
                 value={newsletterEmail}
                 onChange={(e) => setNewsletterEmail(e.target.value)}
-                placeholder="tu@correo.com"
+                placeholder="you@xetcore.com"
                 className="w-full h-9 px-3 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               />
               <button
                 type="submit"
                 className="w-full h-9 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90"
               >
-                Suscribirse
+                {t.blog.subscribeBtn}
               </button>
             </form>
             {newsletterMsg && <p className="text-xs text-emerald-600 dark:text-emerald-400">{newsletterMsg}</p>}

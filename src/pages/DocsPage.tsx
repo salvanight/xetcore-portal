@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, BookOpen, Code2, TerminalSquare, HelpCircle, ArrowLeft, ArrowRight, Layers } from "lucide-react";
 import { Link, useRouter } from "../lib/router";
+import { useI18n } from "../lib/i18n";
 
 interface DocArticle {
   path: string;
@@ -166,6 +167,7 @@ await provider.signAndRelay({ guild: "FOOD_DRY", claimHash });`,
 ];
 
 export function DocsPage({ subPath }: { subPath?: string }) {
+  const { t } = useI18n();
   const { navigate } = useRouter();
   const [tab, setTab] = useState<"Todo" | "Guías" | "Tutoriales" | "API" | "Ejemplos">("Todo");
   const [query, setQuery] = useState("");
@@ -220,7 +222,7 @@ export function DocsPage({ subPath }: { subPath?: string }) {
           <div className="rounded-xl border border-border bg-card p-4 space-y-4">
             <div className="flex items-center gap-2 font-semibold text-sm">
               <BookOpen className="w-4 h-4" />
-              <span>Documentación</span>
+              <span>{t.docs.title}</span>
             </div>
             {(["Guías", "Tutoriales", "API", "Ejemplos"] as const).map((sec) => (
               <div key={sec} className="space-y-1">
@@ -250,12 +252,10 @@ export function DocsPage({ subPath }: { subPath?: string }) {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold tracking-tight">
-                {activeArticle ? activeArticle.title : "Documentación"}
+                {activeArticle ? activeArticle.title : t.docs.title}
               </h1>
               <p className="text-muted-foreground text-sm mt-1">
-                {activeArticle
-                  ? activeArticle.summary
-                  : "Guías, tutoriales de XET-A1 / θ̂Lang / ATP Terminal y referencia completa de la API Dual-L3."}
+                {activeArticle ? activeArticle.summary : t.docs.subtitle}
               </p>
             </div>
 
@@ -269,7 +269,7 @@ export function DocsPage({ subPath }: { subPath?: string }) {
                   setQuery(e.target.value);
                   if (activeArticle) navigate("/docs");
                 }}
-                placeholder="Buscar en la documentación..."
+                placeholder={t.docs.searchPlaceholder}
                 className="w-full h-10 pl-9 pr-14 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               />
               <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground font-mono">
@@ -376,18 +376,16 @@ export function DocsPage({ subPath }: { subPath?: string }) {
             <div className="flex items-start gap-3">
               <HelpCircle className="w-5 h-5 mt-0.5 shrink-0" />
               <div>
-                <h3 className="font-semibold text-sm">¿Necesitas ayuda técnica adicional?</h3>
-                <p className="text-xs text-muted-foreground">
-                  Consulta nuestras preguntas frecuentes o abre un ticket directo con el equipo de ingeniería.
-                </p>
+                <h3 className="font-semibold text-sm">{t.docs.helpTitle}</h3>
+                <p className="text-xs text-muted-foreground">{t.docs.helpDesc}</p>
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <Link to="/docs/faq" className="h-9 px-3.5 inline-flex items-center rounded-lg border border-border hover:bg-secondary text-xs font-medium">
-                Preguntas frecuentes
+                {t.docs.faqBtn}
               </Link>
               <Link to="/soporte" className="h-9 px-3.5 inline-flex items-center rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:opacity-90">
-                Contactar soporte
+                {t.docs.supportBtn}
               </Link>
             </div>
           </div>

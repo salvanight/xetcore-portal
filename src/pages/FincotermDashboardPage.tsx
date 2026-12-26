@@ -8,6 +8,7 @@ import agroData from "../data/agro_export_mock.json";
 import energyData from "../data/energy_sector_mock.json";
 import healthData from "../data/health_sector_mock.json";
 import miningData from "../data/mining_sector_mock.json";
+import { useI18n } from "../lib/i18n";
 
 const cases = {
   agro: { label: "Agro-Export: Colombian Coffee", data: agroData },
@@ -17,33 +18,40 @@ const cases = {
 };
 
 export function FincotermDashboardPage() {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState("overview");
   const [selectedCase, setSelectedCase] = useState<keyof typeof cases>("agro");
 
   const currentData = cases[selectedCase].data;
 
   const tabs = [
-    { id: "overview", label: "Overview", icon: LayoutDashboard },
-    { id: "traceability", label: "Traceability", icon: ShieldCheck },
-    { id: "risk", label: "Risk & Compliance", icon: Activity },
-    { id: "carbon", label: "Carbon Footprint", icon: Leaf },
+    { id: "overview", label: t.dashboard.overview, icon: LayoutDashboard },
+    { id: "traceability", label: t.dashboard.traceability, icon: ShieldCheck },
+    { id: "risk", label: t.dashboard.risk, icon: Activity },
+    { id: "carbon", label: t.dashboard.carbon, icon: Leaf },
   ];
+
+  const activeLabel = tabs.find((x) => x.id === activeTab)?.label || activeTab;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex flex-col lg:flex-row gap-6">
-        {/* Sidebar */}
         <aside className="w-full lg:w-72 shrink-0 rounded-xl border border-border bg-card p-5 space-y-6 self-start">
-          <div className="pb-4 border-b border-border">
-            <h1 className="text-lg font-bold">Fincoterm Dashboard</h1>
-            <p className="text-xs text-muted-foreground mt-1">
-              Trade Finance · Trazabilidad, Riesgo y ESG
-            </p>
+          <div className="pb-4 border-b border-border flex items-center gap-3">
+            <img
+              src="/xetcore-logo.jpg"
+              alt="XETCore"
+              className="w-9 h-9 rounded-lg object-cover border border-emerald-500/40 shrink-0"
+            />
+            <div>
+              <h1 className="text-base font-bold leading-tight">{t.dashboard.title}</h1>
+              <p className="text-xs text-muted-foreground mt-0.5">{t.dashboard.subtitle}</p>
+            </div>
           </div>
 
           <div className="space-y-2">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              Case Study
+              {t.dashboard.caseStudy}
             </label>
             <div className="relative">
               <select
@@ -63,7 +71,7 @@ export function FincotermDashboardPage() {
 
           <nav className="space-y-1">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">
-              Views
+              {t.dashboard.views}
             </label>
             {tabs.map(({ id, label, icon: Icon }) => (
               <button
@@ -83,10 +91,9 @@ export function FincotermDashboardPage() {
           </nav>
         </aside>
 
-        {/* Main Content */}
         <div className="flex-1 min-w-0 space-y-6">
           <div className="flex items-center justify-between pb-3 border-b border-border">
-            <h2 className="text-2xl font-bold capitalize">{activeTab.replace("-", " ")}</h2>
+            <h2 className="text-2xl font-bold">{activeLabel}</h2>
             <span className="text-xs px-2.5 py-1 rounded-full bg-secondary text-secondary-foreground font-medium">
               {cases[selectedCase].label}
             </span>

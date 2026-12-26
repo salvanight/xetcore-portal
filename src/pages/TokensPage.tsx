@@ -12,11 +12,13 @@ import {
 import { Link } from "../lib/router";
 import { useAuth } from "../lib/auth";
 import { api, type PortfolioResponse, type TokenItem } from "../lib/api";
+import { useI18n } from "../lib/i18n";
 
 type TabId = "mercado" | "portafolio" | "transacciones";
 type SortField = "marketCap" | "price" | "change24h" | "volume24h";
 
 export function TokensPage() {
+  const { t } = useI18n();
   const { user, connectWallet } = useAuth();
   const [tab, setTab] = useState<TabId>("mercado");
   const [tokens, setTokens] = useState<TokenItem[]>([]);
@@ -38,7 +40,7 @@ export function TokensPage() {
       setTokens(data.tokens);
       setUpdatedAt(data.updatedAt);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudieron cargar los tokens");
+      setError(e instanceof Error ? e.message : "Error");
     } finally {
       setLoading(false);
     }
@@ -65,11 +67,11 @@ export function TokensPage() {
     const q = search.trim().toLowerCase();
     return [...tokens]
       .filter(
-        (t) =>
+        (tk) =>
           !q ||
-          t.name.toLowerCase().includes(q) ||
-          t.symbol.toLowerCase().includes(q) ||
-          t.network.toLowerCase().includes(q)
+          tk.name.toLowerCase().includes(q) ||
+          tk.symbol.toLowerCase().includes(q) ||
+          tk.network.toLowerCase().includes(q)
       )
       .sort((a, b) => (sortDesc ? b[sortBy] - a[sortBy] : a[sortBy] - b[sortBy]));
   }, [tokens, search, sortBy, sortDesc]);
@@ -81,20 +83,18 @@ export function TokensPage() {
   };
 
   const sortLabel: Record<SortField, string> = {
-    marketCap: "Cap. de mercado",
-    price: "Precio",
-    change24h: "Cambio 24h",
-    volume24h: "Volumen 24h",
+    marketCap: t.tokens.sortMarketCap,
+    price: t.tokens.sortPrice,
+    change24h: t.tokens.sortChange,
+    volume24h: t.tokens.sortVolume,
   };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight">Tokens</h1>
-          <p className="text-muted-foreground">
-            Mercado en tiempo real, portafolio conectado a tu wallet y trazabilidad de meta-transacciones Dual-L3.
-          </p>
+          <h1 className="text-3xl font-bold tracking-tight">{t.tokens.title}</h1>
+          <p className="text-muted-foreground">{t.tokens.subtitle}</p>
         </div>
         <button
           type="button"
@@ -102,40 +102,40 @@ export function TokensPage() {
           className="inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-border bg-card hover:bg-secondary text-sm font-medium self-start"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-          Actualizar
+          {t.tokens.refresh}
         </button>
       </div>
 
       {/* Tabs */}
       <div className="flex items-center gap-1 border-b border-border">
         {[
-          { id: "mercado" as TabId, label: "Mercado" },
-          { id: "portafolio" as TabId, label: "Mi Portafolio" },
-          { id: "transacciones" as TabId, label: "Transacciones" },
-        ].map((t) => (
+          { id: "mercado" as TabId, label: t.tokens.tabMarket },
+          { id: "portafolio" as TabId, label: t.tokens.tabPortfolio },
+          { id: "transacciones" as TabId, label: t.tokens.tabTx },
+        ].map((item) => (
           <button
-            key={t.id}
+            key={item.id}
             type="button"
-            onClick={() => setTab(t.id)}
+            onClick={() => setTab(item.id)}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
-              tab === t.id
+              tab === item.id
                 ? "border-primary text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
-            {t.label}
+            {item.label}
           </button>
         ))}
       </div>
 
-      {/* MERCADO */}
+      {/* MARKET */}
       {tab === "mercado" && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-semibold">Mercado de Tokens</h2>
+              <h2 className="text-xl font-semibold">{t.tokens.marketTitle}</h2>
               <p className="text-xs text-muted-foreground">
-                Precios y estadísticas en tiempo real {updatedAt ? `· Actualizado ${new Date(updatedAt).toLocaleTimeString()}` : ""}
+                {t.tokens.marketSub} {updatedAt ? `· ${t.tokens.updated} ${new Date(updatedAt).toLocaleTimeString()}` : ""}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -145,7 +145,7 @@ export function TokensPage() {
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Buscar token o red..."
+                  placeholder={t.tokens.searchPlaceholder}
                   className="w-full h-9 pl-9 pr-3 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </div>
@@ -155,13 +155,12 @@ export function TokensPage() {
                 className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border bg-card hover:bg-secondary text-sm font-medium whitespace-nowrap"
               >
                 <ArrowUpDown className="w-3.5 h-3.5" />
-                Ordenar: {sortLabel[sortBy]}
+                {t.tokens.sortLabel}: {sortLabel[sortBy]}
               </button>
               <button
                 type="button"
                 onClick={() => setSortDesc((v) => !v)}
                 className="h-9 px-2.5 rounded-lg border border-border bg-card hover:bg-secondary text-xs font-medium"
-                title="Invertir orden"
               >
                 {sortDesc ? "↓" : "↑"}
               </button>
@@ -170,7 +169,7 @@ export function TokensPage() {
 
           {error && (
             <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
-              Error al consultar `/api/tokens`: {error}
+              {error}
             </div>
           )}
 
@@ -178,13 +177,13 @@ export function TokensPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs text-muted-foreground uppercase">
-                  <th className="py-3 px-4">Token</th>
-                  <th className="py-3 px-4">Red</th>
-                  <th className="py-3 px-4 text-right">Precio</th>
-                  <th className="py-3 px-4 text-right">24h</th>
-                  <th className="py-3 px-4 text-right">Volumen 24h</th>
-                  <th className="py-3 px-4 text-right">Cap. Mercado</th>
-                  <th className="py-3 px-4 text-center">Estado</th>
+                  <th className="py-3 px-4">{t.tokens.colToken}</th>
+                  <th className="py-3 px-4">{t.tokens.colNetwork}</th>
+                  <th className="py-3 px-4 text-right">{t.tokens.colPrice}</th>
+                  <th className="py-3 px-4 text-right">{t.tokens.col24h}</th>
+                  <th className="py-3 px-4 text-right">{t.tokens.colVolume}</th>
+                  <th className="py-3 px-4 text-right">{t.tokens.colMcap}</th>
+                  <th className="py-3 px-4 text-center">{t.tokens.colStatus}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -234,29 +233,27 @@ export function TokensPage() {
         </div>
       )}
 
-      {/* MI PORTAFOLIO */}
+      {/* PORTFOLIO */}
       {tab === "portafolio" && (
         <div>
           {!user ? (
             <div className="rounded-xl border border-border bg-card p-10 text-center space-y-4 max-w-lg mx-auto">
               <Wallet className="w-10 h-10 mx-auto text-muted-foreground" />
-              <h2 className="text-xl font-semibold">Conecta tu wallet</h2>
-              <p className="text-sm text-muted-foreground">
-                Inicia sesión para ver tu portafolio de tokens y gestionar tus activos digitales en Arbitrum Orbit y Polygon.
-              </p>
+              <h2 className="text-xl font-semibold">{t.tokens.connectTitle}</h2>
+              <p className="text-sm text-muted-foreground">{t.tokens.connectDesc}</p>
               <div className="flex flex-wrap justify-center gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => connectWallet()}
                   className="h-10 px-5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90"
                 >
-                  Conectar Wallet ahora
+                  {t.tokens.connectNow}
                 </button>
                 <Link
                   to="/login?redirect=/tokens"
                   className="inline-flex items-center h-10 px-5 rounded-lg border border-border hover:bg-secondary text-sm font-medium"
                 >
-                  Iniciar sesión
+                  {t.nav.login}
                 </Link>
               </div>
             </div>
@@ -264,7 +261,7 @@ export function TokensPage() {
             <div className="space-y-6">
               <div className="rounded-xl border border-border bg-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider">Balance total estimado</p>
+                  <p className="text-xs text-muted-foreground uppercase tracking-wider">{t.tokens.totalBalance}</p>
                   <p className="text-3xl font-bold mt-1">
                     ${portfolio ? portfolio.totalUsd.toLocaleString("en-US", { minimumFractionDigits: 2 }) : "0.00"} USD
                   </p>
@@ -272,7 +269,7 @@ export function TokensPage() {
                 </div>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary text-xs font-medium self-start">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                  {portfolio?.liveOnChain ? "Balances leídos on-chain" : "Modo Relayer / Dev Wallet"}
+                  {portfolio?.liveOnChain ? t.tokens.onChainMode : t.tokens.relayerMode}
                 </span>
               </div>
 
@@ -299,20 +296,18 @@ export function TokensPage() {
         </div>
       )}
 
-      {/* TRANSACCIONES */}
+      {/* TRANSACTIONS */}
       {tab === "transacciones" && (
         <div>
           {!user ? (
             <div className="rounded-xl border border-border bg-card p-10 text-center space-y-4 max-w-lg mx-auto">
-              <h2 className="text-xl font-semibold">Historial de Transacciones</h2>
-              <p className="text-sm text-muted-foreground">
-                Inicia sesión o conecta tu wallet para ver tus meta-transacciones, escrows Fincoterm y votos DAO.
-              </p>
+              <h2 className="text-xl font-semibold">{t.tokens.txTitle}</h2>
+              <p className="text-sm text-muted-foreground">{t.tokens.txDesc}</p>
               <Link
                 to="/login?redirect=/tokens"
                 className="inline-flex items-center h-10 px-5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90"
               >
-                Iniciar sesión
+                {t.nav.login}
               </Link>
             </div>
           ) : (
@@ -320,11 +315,11 @@ export function TokensPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border text-left text-xs text-muted-foreground uppercase">
-                    <th className="py-3 px-4">Hash</th>
-                    <th className="py-3 px-4">Tipo</th>
-                    <th className="py-3 px-4">Gremio / Red</th>
-                    <th className="py-3 px-4 text-right">Monto</th>
-                    <th className="py-3 px-4 text-right">Estado</th>
+                    <th className="py-3 px-4">{t.tokens.colHash}</th>
+                    <th className="py-3 px-4">{t.tokens.colType}</th>
+                    <th className="py-3 px-4">{t.tokens.colGuild}</th>
+                    <th className="py-3 px-4 text-right">{t.tokens.colAmount}</th>
+                    <th className="py-3 px-4 text-right">{t.tokens.colStatus}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">

@@ -3,8 +3,10 @@ import { Users, FileCheck2, Vote, Percent, Plus, ArrowLeft, CheckCircle2 } from 
 import { Link, useRouter } from "../lib/router";
 import { useAuth } from "../lib/auth";
 import { api, type DaoProposal, type DaoResponse } from "../lib/api";
+import { useI18n } from "../lib/i18n";
 
 export function DaoPage() {
+  const { t } = useI18n();
   const { user } = useAuth();
   const [data, setData] = useState<DaoResponse | null>(null);
   const [tab, setTab] = useState<"active" | "closed" | "all">("active");
@@ -21,7 +23,7 @@ export function DaoPage() {
 
   const handleVote = async (proposal: DaoProposal, choice: "for" | "against" | "abstain") => {
     if (!user) {
-      setFeedback("Conecta tu wallet o inicia sesión para emitir tu voto.");
+      setFeedback(t.dao.loginToVote);
       return;
     }
     setVotingId(proposal.id);
@@ -32,10 +34,10 @@ export function DaoPage() {
         choice,
         weight: 12500,
       });
-      setFeedback(`Voto registrado en ${proposal.id} con poder de 12,500 XET.`);
+      setFeedback(t.dao.voteSuccess.replace("{id}", proposal.id));
       loadDao();
     } catch (e) {
-      setFeedback(e instanceof Error ? e.message : "Error al votar");
+      setFeedback(e instanceof Error ? e.message : "Error");
     } finally {
       setVotingId(null);
     }
@@ -51,17 +53,15 @@ export function DaoPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight">DAO XETCore</h1>
-          <p className="text-muted-foreground">
-            Gobernanza descentralizada del enrutamiento Dual-L3, parámetros del Oráculo Optimista y tesorería XET.
-          </p>
+          <h1 className="text-3xl font-bold tracking-tight">{t.dao.title}</h1>
+          <p className="text-muted-foreground">{t.dao.subtitle}</p>
         </div>
         <Link
           to="/dao/propuesta/nueva"
           className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 self-start"
         >
           <Plus className="w-4 h-4" />
-          Crear propuesta
+          {t.dao.createBtn}
         </Link>
       </div>
 
@@ -69,28 +69,28 @@ export function DaoPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-xl border border-border bg-card p-5 space-y-1">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Total de miembros</span>
+            <span>{t.dao.mMembers}</span>
             <Users className="w-4 h-4" />
           </div>
           <p className="text-2xl font-bold">{(data?.metrics.totalMembers ?? 4328).toLocaleString("en-US")}</p>
         </div>
         <div className="rounded-xl border border-border bg-card p-5 space-y-1">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Propuestas activas</span>
+            <span>{t.dao.mActive}</span>
             <Vote className="w-4 h-4" />
           </div>
           <p className="text-2xl font-bold">{data?.metrics.activeProposals ?? 0}</p>
         </div>
         <div className="rounded-xl border border-border bg-card p-5 space-y-1">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Propuestas aprobadas</span>
+            <span>{t.dao.mApproved}</span>
             <FileCheck2 className="w-4 h-4" />
           </div>
           <p className="text-2xl font-bold">{data?.metrics.approvedProposals ?? 0}</p>
         </div>
         <div className="rounded-xl border border-border bg-card p-5 space-y-1">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Participación promedio</span>
+            <span>{t.dao.mParticipation}</span>
             <Percent className="w-4 h-4" />
           </div>
           <p className="text-2xl font-bold">{data?.metrics.avgParticipation ?? 0}%</p>
@@ -107,21 +107,21 @@ export function DaoPage() {
       {/* Tabs */}
       <div className="flex items-center gap-1 border-b border-border">
         {[
-          { id: "active" as const, label: "Propuestas activas" },
-          { id: "closed" as const, label: "Propuestas cerradas" },
-          { id: "all" as const, label: "Todas las propuestas" },
-        ].map((t) => (
+          { id: "active" as const, label: t.dao.tabActive },
+          { id: "closed" as const, label: t.dao.tabClosed },
+          { id: "all" as const, label: t.dao.tabAll },
+        ].map((item) => (
           <button
-            key={t.id}
+            key={item.id}
             type="button"
-            onClick={() => setTab(t.id)}
+            onClick={() => setTab(item.id)}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
-              tab === t.id
+              tab === item.id
                 ? "border-primary text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
-            {t.label}
+            {item.label}
           </button>
         ))}
       </div>
@@ -130,7 +130,7 @@ export function DaoPage() {
       <div className="space-y-4">
         {filtered.length === 0 ? (
           <div className="rounded-xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
-            No hay propuestas en esta categoría en este momento.
+            {t.dao.empty}
           </div>
         ) : (
           filtered.map((p) => {
@@ -154,10 +154,16 @@ export function DaoPage() {
                           : "bg-secondary text-muted-foreground"
                       }`}
                     >
-                      {p.status === "active" ? "Activa" : p.result === "approved" ? "Aprobada" : "Cerrada"}
+                      {p.status === "active"
+                        ? t.dao.statusActive
+                        : p.result === "approved"
+                        ? t.dao.statusApproved
+                        : t.dao.statusClosed}
                     </span>
                   </div>
-                  <span className="text-xs text-muted-foreground">Autor: {p.author}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {t.dao.author}: {p.author}
+                  </span>
                 </div>
 
                 <div>
@@ -165,14 +171,13 @@ export function DaoPage() {
                   <p className="text-sm text-muted-foreground mt-1">{p.description}</p>
                 </div>
 
-                {/* Progress Bar */}
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-xs">
                     <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-                      A favor: {p.votesFor.toLocaleString("en-US")} XET ({pctFor}%)
+                      {t.dao.forLabel}: {p.votesFor.toLocaleString("en-US")} XET ({pctFor}%)
                     </span>
                     <span className="text-rose-600 dark:text-rose-400 font-medium">
-                      En contra: {p.votesAgainst.toLocaleString("en-US")} XET ({pctAgainst}%)
+                      {t.dao.againstLabel}: {p.votesAgainst.toLocaleString("en-US")} XET ({pctAgainst}%)
                     </span>
                   </div>
                   <div className="h-2.5 w-full rounded-full bg-secondary overflow-hidden flex">
@@ -193,7 +198,7 @@ export function DaoPage() {
                           : "border-border hover:bg-secondary"
                       }`}
                     >
-                      Votar a favor
+                      {t.dao.voteFor}
                     </button>
                     <button
                       type="button"
@@ -205,7 +210,7 @@ export function DaoPage() {
                           : "border-border hover:bg-secondary"
                       }`}
                     >
-                      Votar en contra
+                      {t.dao.voteAgainst}
                     </button>
                     <button
                       type="button"
@@ -215,7 +220,7 @@ export function DaoPage() {
                         myVote === "abstain" ? "bg-secondary font-bold border-foreground" : "border-border hover:bg-secondary"
                       }`}
                     >
-                      Abstenerse
+                      {t.dao.voteAbstain}
                     </button>
                   </div>
                 )}
@@ -229,6 +234,7 @@ export function DaoPage() {
 }
 
 export function NewProposalPage() {
+  const { t } = useI18n();
   const { user } = useAuth();
   const { navigate } = useRouter();
   const [title, setTitle] = useState("");
@@ -256,43 +262,40 @@ export function NewProposalPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-12 space-y-6">
       <Link to="/dao" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="w-4 h-4" /> Volver a DAO XETCore
+        <ArrowLeft className="w-4 h-4" /> {t.dao.backDao}
       </Link>
 
       <div className="rounded-xl border border-border bg-card p-8 space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">Nueva Propuesta XIP</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Propón cambios en el enrutamiento de gremios, parámetros del Oráculo o asignaciones del tesoro.
-          </p>
+          <h1 className="text-2xl font-bold">{t.dao.newTitle}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t.dao.newSub}</p>
         </div>
 
         {!user ? (
           <div className="rounded-lg border border-border bg-secondary/40 p-6 text-center space-y-3">
-            <p className="text-sm font-medium">Inicia sesión para crear una propuesta</p>
+            <p className="text-sm font-medium">{t.dao.loginToCreate}</p>
             <Link
               to="/login?redirect=/dao/propuesta/nueva"
               className="inline-flex items-center h-9 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium"
             >
-              Iniciar sesión / Conectar Wallet
+              {t.dao.loginWallet}
             </Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium">Título de la propuesta</label>
+              <label className="text-xs font-medium">{t.dao.fieldTitle}</label>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ej. Incorporar gremio RENEWABLES en Polygon ZK"
                 className="w-full h-10 px-3 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium">Categoría</label>
+              <label className="text-xs font-medium">{t.dao.fieldCategory}</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
@@ -306,13 +309,12 @@ export function NewProposalPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium">Descripción detallada</label>
+              <label className="text-xs font-medium">{t.dao.fieldDesc}</label>
               <textarea
                 required
                 rows={5}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Explica la motivación técnica, impacto económico y métricas de éxito..."
                 className="w-full p-3 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
@@ -322,7 +324,7 @@ export function NewProposalPage() {
               disabled={submitting}
               className="h-10 px-5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90"
             >
-              {submitting ? "Publicando propuesta..." : "Publicar propuesta XIP"}
+              {submitting ? t.dao.publishing : t.dao.publishBtn}
             </button>
           </form>
         )}
