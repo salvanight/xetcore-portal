@@ -55,8 +55,15 @@ export function HomePage() {
 
           <div className="flex flex-wrap gap-3 pt-2">
             <Link
-              to="/dashboard"
+              to="/casos"
               className="inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90"
+            >
+              <BookOpen className="w-4 h-4" />
+              {t.nav.cases} (EIP-1167)
+            </Link>
+            <Link
+              to="/dashboard"
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-lg border border-border bg-card hover:bg-secondary text-sm font-medium"
             >
               <LayoutDashboard className="w-4 h-4" />
               {t.home.ctaDashboard}

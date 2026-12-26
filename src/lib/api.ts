@@ -109,6 +109,35 @@ export interface HealthResponse {
   guildRouter: Record<string, string>;
 }
 
+export interface FincotermTemplateItem {
+  templateId: string;
+  guildId: string;
+  incoterm: string;
+  currency: string;
+  tranchePcts: number[];
+  conditionCount: number;
+  implementation: string;
+  creator: string;
+  createdAt: number;
+  usageCount: number;
+}
+
+export interface TemplatesCatalogResponse {
+  factoryAddress: string | null;
+  totalDeployments: number;
+  templates: FincotermTemplateItem[];
+}
+
+export interface CreateOrReuseResponse {
+  success: boolean;
+  txHash: string;
+  gasUsed: number;
+  instance: string;
+  templateId: string;
+  action: "CREATED_NEW_TEMPLATE" | "REUSED_EXISTING_TEMPLATE";
+  wasNewTemplate: boolean;
+}
+
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
     headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
@@ -151,6 +180,20 @@ export const api = {
     }),
   submitSupport: (payload: { name: string; email: string; subject: string; message: string }) =>
     fetchJson<{ success: boolean; ticket: { id: string } }>("/api/support", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getTemplates: () => fetchJson<TemplatesCatalogResponse>("/api/templates"),
+  createOrReuseFincoterm: (payload: {
+    guildId: string;
+    incoterm: string;
+    currency: string;
+    tranchePcts: number[];
+    totalValue: string;
+    originCountry?: string;
+    destCountry?: string;
+  }) =>
+    fetchJson<CreateOrReuseResponse>("/api/fincoterms/create-or-reuse", {
       method: "POST",
       body: JSON.stringify(payload),
     }),

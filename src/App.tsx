@@ -1,6 +1,7 @@
 import { Layout } from "./components/Layout";
 import { useRouter } from "./lib/router";
 import { HomePage } from "./pages/HomePage";
+import { UseCasesPage } from "./pages/UseCasesPage";
 import { FincotermDashboardPage } from "./pages/FincotermDashboardPage";
 import { TokensPage } from "./pages/TokensPage";
 import { BlogPage } from "./pages/BlogPage";
@@ -17,6 +18,8 @@ function App() {
 
   if (path === "/") {
     content = <HomePage />;
+  } else if (path === "/casos") {
+    content = <UseCasesPage />;
   } else if (path === "/dashboard") {
     content = <FincotermDashboardPage />;
   } else if (path === "/tokens") {

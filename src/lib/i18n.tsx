@@ -7,6 +7,7 @@ const DICT = {
     pageTitle: "XETCore - Plataforma de desarrollo y comunidad",
     nav: {
       home: "Inicio",
+      cases: "Casos y Uso",
       dashboard: "Dashboard",
       tokens: "Tokens",
       blog: "Blog",
@@ -234,6 +235,7 @@ const DICT = {
     pageTitle: "XETCore - Developer & Community Platform",
     nav: {
       home: "Home",
+      cases: "Use Cases",
       dashboard: "Dashboard",
       tokens: "Tokens",
       blog: "Blog",
@@ -461,6 +463,7 @@ const DICT = {
     pageTitle: "XETCore - 开发者与社区平台",
     nav: {
       home: "首页",
+      cases: "案例与指南",
       dashboard: "仪表板",
       tokens: "代币",
       blog: "博客",

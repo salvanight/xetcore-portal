@@ -41,6 +41,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { label: t.nav.home, to: "/" },
+    { label: t.nav.cases, to: "/casos" },
     { label: t.nav.dashboard, to: "/dashboard" },
     { label: t.nav.tokens, to: "/tokens" },
     { label: t.nav.blog, to: "/publicaciones" },
@@ -312,6 +313,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <div>
               <h3 className="font-semibold text-sm mb-3">{t.footer.platform}</h3>
               <ul className="space-y-2 text-sm text-muted-foreground">
+                <li><Link to="/casos" className="hover:text-foreground">{t.nav.cases}</Link></li>
                 <li><Link to="/dashboard" className="hover:text-foreground">{t.dashboard.title}</Link></li>
                 <li><Link to="/tokens" className="hover:text-foreground">{t.nav.tokens}</Link></li>
                 <li><Link to="/publicaciones" className="hover:text-foreground">{t.nav.blog}</Link></li>
