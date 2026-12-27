@@ -1,10 +1,38 @@
 import { GUILD_NETWORK_MAP } from "./_data.js";
 
-const COINGECKO_URL =
-  "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=ethereum,arbitrum,polygon-ecosystem-token,usd-coin&sparkline=true&price_change_percentage=24h";
+const COINGECKO_IDS = [
+  "bitcoin",
+  "ethereum",
+  "tether",
+  "usd-coin",
+  "solana",
+  "binancecoin",
+  "ripple",
+  "chainlink",
+  "avalanche-2",
+  "arbitrum",
+  "optimism",
+  "polygon-ecosystem-token",
+].join(",");
 
-const BINANCE_URL =
-  'https://api.binance.com/api/v3/ticker/24hr?symbols=["ETHUSDT","ARBUSDT","POLUSDT","USDCUSDT"]';
+const COINGECKO_URL = `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${COINGECKO_IDS}&sparkline=true&price_change_percentage=24h`;
+
+const BINANCE_SYMBOLS = [
+  "BTCUSDT",
+  "ETHUSDT",
+  "USDCUSDT",
+  "SOLUSDT",
+  "BNBUSDT",
+  "XRPUSDT",
+  "LINKUSDT",
+  "AVAXUSDT",
+  "ARBUSDT",
+  "OPUSDT",
+  "POLUSDT",
+];
+const BINANCE_URL = `https://api.binance.com/api/v3/ticker/24hr?symbols=${encodeURIComponent(
+  JSON.stringify(BINANCE_SYMBOLS)
+)}`;
 
 const CACHE_TTL_MS = 60_000;
 let cachedPayload = null;
@@ -33,30 +61,24 @@ async function fetchWithTimeout(url, ms = 4500) {
 }
 
 async function fetchLiveMarketMap() {
-  // 1. Primary: CoinGecko (includes marketCap, volume, 24h change, and 7d sparkline)
   try {
     const rows = await fetchWithTimeout(COINGECKO_URL, 4500);
     if (Array.isArray(rows) && rows.length > 0) {
-      const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
       return {
         provider: "CoinGecko Live",
         live: true,
-        eth: byId["ethereum"],
-        usdc: byId["usd-coin"],
-        arb: byId["arbitrum"],
-        pol: byId["polygon-ecosystem-token"],
+        byId: Object.fromEntries(rows.map((r) => [r.id, r])),
       };
     }
   } catch {
-    // fall through to Binance fallback
+    // fall through to Binance
   }
 
-  // 2. Fallback: Binance 24h ticker
   try {
     const tickers = await fetchWithTimeout(BINANCE_URL, 4000);
     if (Array.isArray(tickers) && tickers.length > 0) {
       const bySym = Object.fromEntries(tickers.map((t) => [t.symbol, t]));
-      const toRow = (sym, fallbackMcap, fallbackSupply) => {
+      const mapRow = (sym, supply) => {
         const t = bySym[sym];
         if (!t) return null;
         const price = Number(t.lastPrice);
@@ -64,22 +86,31 @@ async function fetchLiveMarketMap() {
           current_price: price,
           price_change_percentage_24h: Number(t.priceChangePercent),
           total_volume: Number(t.quoteVolume),
-          market_cap: fallbackMcap || price * fallbackSupply,
-          circulating_supply: fallbackSupply,
+          market_cap: price * supply,
+          circulating_supply: supply,
           sparkline_in_7d: { price: [Number(t.openPrice), Number(t.lowPrice), Number(t.highPrice), price] },
         };
       };
       return {
         provider: "Binance Live",
         live: true,
-        eth: toRow("ETHUSDT", 0, 120_500_000),
-        usdc: toRow("USDCUSDT", 0, 69_000_000_000),
-        arb: toRow("ARBUSDT", 0, 4_500_000_000),
-        pol: toRow("POLUSDT", 0, 10_000_000_000),
+        byId: {
+          bitcoin: mapRow("BTCUSDT", 19_800_000),
+          ethereum: mapRow("ETHUSDT", 120_500_000),
+          "usd-coin": mapRow("USDCUSDT", 69_000_000_000),
+          solana: mapRow("SOLUSDT", 510_000_000),
+          binancecoin: mapRow("BNBUSDT", 145_000_000),
+          ripple: mapRow("XRPUSDT", 58_000_000_000),
+          chainlink: mapRow("LINKUSDT", 650_000_000),
+          "avalanche-2": mapRow("AVAXUSDT", 415_000_000),
+          arbitrum: mapRow("ARBUSDT", 7_200_000_000),
+          optimism: mapRow("OPUSDT", 1_650_000_000),
+          "polygon-ecosystem-token": mapRow("POLUSDT", 10_500_000_000),
+        },
       };
     }
   } catch {
-    // fall through to cached/baseline
+    // fallback
   }
 
   return null;
@@ -108,6 +139,129 @@ async function fetchXetDexPrice() {
   }
 }
 
+const MARKET_DEFINITIONS = [
+  {
+    id: "btc",
+    cgId: "bitcoin",
+    symbol: "BTC",
+    name: "Bitcoin",
+    network: "Bitcoin L1",
+    contractAddress: "Native Bitcoin Network",
+    category: "Principales",
+    fallbackPrice: 68000,
+  },
+  {
+    id: "eth",
+    cgId: "ethereum",
+    symbol: "ETH",
+    name: "Ethereum (DA & Settlement)",
+    network: "Ethereum / Arbitrum",
+    contractAddress: "0x0000000000000000000000000000000000000000",
+    category: "Ecosistema XETCore",
+    fallbackPrice: 1578,
+  },
+  {
+    id: "usdt",
+    cgId: "tether",
+    symbol: "USDT",
+    name: "Tether USD",
+    network: "Multi-Chain (ETH / Polygon / ARB)",
+    contractAddress: "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+    category: "Stablecoins",
+    fallbackPrice: 1.0,
+  },
+  {
+    id: "usdc-e",
+    cgId: "usd-coin",
+    symbol: "USDC.e",
+    name: "USD Coin (Fincoterm Escrow)",
+    network: "Polygon / Arbitrum",
+    contractAddress: "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
+    category: "Ecosistema XETCore",
+    fallbackPrice: 1.0,
+  },
+  {
+    id: "sol",
+    cgId: "solana",
+    symbol: "SOL",
+    name: "Solana",
+    network: "Solana Mainnet",
+    contractAddress: "Native Solana SPL",
+    category: "Principales",
+    fallbackPrice: 120,
+  },
+  {
+    id: "bnb",
+    cgId: "binancecoin",
+    symbol: "BNB",
+    name: "BNB",
+    network: "BNB Smart Chain",
+    contractAddress: "Native BSC",
+    category: "Principales",
+    fallbackPrice: 580,
+  },
+  {
+    id: "xrp",
+    cgId: "ripple",
+    symbol: "XRP",
+    name: "XRP (Cross-Border Payments)",
+    network: "XRP Ledger",
+    contractAddress: "Native XRPL",
+    category: "Principales",
+    fallbackPrice: 1.4,
+  },
+  {
+    id: "link",
+    cgId: "chainlink",
+    symbol: "LINK",
+    name: "Chainlink (Oracle Benchmark)",
+    network: "Ethereum / Arbitrum / Polygon",
+    contractAddress: "0x514910771AF9Ca656af840dff83E8264EcF986CA",
+    category: "L2 / Infraestructura",
+    fallbackPrice: 12,
+  },
+  {
+    id: "avax",
+    cgId: "avalanche-2",
+    symbol: "AVAX",
+    name: "Avalanche",
+    network: "Avalanche C-Chain",
+    contractAddress: "Native Avalanche",
+    category: "L2 / Infraestructura",
+    fallbackPrice: 18,
+  },
+  {
+    id: "arb",
+    cgId: "arbitrum",
+    symbol: "ARB",
+    name: "Arbitrum Settlement Gas",
+    network: "Arbitrum One / Orbit",
+    contractAddress: "0x912CE59144191C1204E64559FE8253a0e49E6548",
+    category: "Ecosistema XETCore",
+    fallbackPrice: 0.104,
+  },
+  {
+    id: "op",
+    cgId: "optimism",
+    symbol: "OP",
+    name: "Optimism",
+    network: "OP Mainnet",
+    contractAddress: "0x4200000000000000000000000000000000000042",
+    category: "L2 / Infraestructura",
+    fallbackPrice: 0.55,
+  },
+  {
+    id: "pol",
+    cgId: "polygon-ecosystem-token",
+    symbol: "POL",
+    name: "Polygon Ecosystem Token",
+    network: "Polygon PoS / zkEVM",
+    contractAddress: "0x0000000000000000000000000000000000001010",
+    category: "Ecosistema XETCore",
+    fallbackPrice: 0.056,
+  },
+];
+
 export default async function handler(req, res) {
   const forceRefresh = req.query?.refresh === "1";
   const now = Date.now();
@@ -119,109 +273,45 @@ export default async function handler(req, res) {
   }
 
   const [market, xetDex] = await Promise.all([fetchLiveMarketMap(), fetchXetDexPrice()]);
+  const liveProvider = market?.provider || "Reference";
+  const byId = market?.byId || {};
 
-  const liveProvider = market?.provider || "Fallback";
-  const pick = (row, fallback) => ({
-    price: row?.current_price ?? fallback.price,
-    change24h: row?.price_change_percentage_24h ?? fallback.change24h,
-    volume24h: row?.total_volume ?? fallback.volume24h,
-    marketCap: row?.market_cap ?? fallback.marketCap,
-    totalSupply: row?.circulating_supply ?? fallback.totalSupply,
-    sparkline: sampleSparkline(row?.sparkline_in_7d?.price) || fallback.sparkline,
-    priceSource: row ? liveProvider : "Cached Reference",
-  });
+  const xetToken = {
+    id: "xet",
+    symbol: "XET",
+    name: "XETCore Token",
+    network: "Arbitrum Orbit L3 / Polygon",
+    contractAddress: process.env.XET_MAINNET_ADDRESS || "0x9A676e781A523b5d0C0e43731313A708CB607508",
+    price: xetDex?.price ?? 1.0,
+    change24h: xetDex?.change24h ?? 0.0,
+    volume24h: xetDex?.volume24h ?? 0,
+    marketCap: xetDex?.marketCap ?? 100000000,
+    totalSupply: 100000000,
+    onChainSynced: Boolean(xetDex?.live),
+    priceSource: xetDex?.source || "Oracle Ref (Pre-Mainnet)",
+    category: "Ecosistema XETCore",
+    sparkline: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+  };
 
-  const ethData = pick(market?.eth, {
-    price: 1578.09,
-    change24h: 1.53,
-    volume24h: 4123136667,
-    marketCap: 193065379084,
-    totalSupply: 120500000,
-    sparkline: [1540, 1555, 1562, 1578.09],
+  const marketTokens = MARKET_DEFINITIONS.map((def) => {
+    const row = byId[def.cgId];
+    return {
+      id: def.id,
+      symbol: def.symbol,
+      name: def.name,
+      network: def.network,
+      contractAddress: def.contractAddress,
+      price: row?.current_price ?? def.fallbackPrice,
+      change24h: row?.price_change_percentage_24h ?? 0,
+      volume24h: row?.total_volume ?? 0,
+      marketCap: row?.market_cap ?? 0,
+      totalSupply: row?.circulating_supply ?? 0,
+      onChainSynced: Boolean(row),
+      priceSource: row ? liveProvider : "Reference",
+      category: def.category,
+      sparkline: sampleSparkline(row?.sparkline_in_7d?.price),
+    };
   });
-  const usdcData = pick(market?.usdc, {
-    price: 1.0,
-    change24h: 0.0,
-    volume24h: 5439045741,
-    marketCap: 69258674508,
-    totalSupply: 69258674508,
-    sparkline: [1.0, 0.9999, 1.0, 0.9998],
-  });
-  const arbData = pick(market?.arb, {
-    price: 0.1039,
-    change24h: -1.99,
-    volume24h: 64165530,
-    marketCap: 748272338,
-    totalSupply: 7200000000,
-    sparkline: [0.106, 0.105, 0.104, 0.1039],
-  });
-  const polData = pick(market?.pol, {
-    price: 0.0561,
-    change24h: -0.58,
-    volume24h: 24117018,
-    marketCap: 593701573,
-    totalSupply: 10000000000,
-    sparkline: [0.057, 0.0565, 0.0562, 0.0561],
-  });
-
-  const tokens = [
-    {
-      id: "xet",
-      symbol: "XET",
-      name: "XETCore Token",
-      network: "Arbitrum Orbit L3 / Polygon",
-      contractAddress: process.env.XET_MAINNET_ADDRESS || "0x9A676e781A523b5d0C0e43731313A708CB607508",
-      price: xetDex?.price ?? 1.0,
-      change24h: xetDex?.change24h ?? 0.0,
-      volume24h: xetDex?.volume24h ?? 0,
-      marketCap: xetDex?.marketCap ?? 100000000,
-      totalSupply: 100000000,
-      onChainSynced: Boolean(xetDex?.live),
-      priceSource: xetDex?.source || "Oracle Ref (Pre-Mainnet)",
-      category: "Gobernanza & Oráculo",
-      sparkline: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
-    },
-    {
-      id: "usdc-e",
-      symbol: "USDC.e",
-      name: "USD Coin (Fincoterm Escrow)",
-      network: "Polygon / Arbitrum",
-      contractAddress: "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
-      ...usdcData,
-      onChainSynced: Boolean(market?.live),
-      category: "Liquidación Trade Finance",
-    },
-    {
-      id: "arb",
-      symbol: "ARB",
-      name: "Arbitrum Settlement Gas",
-      network: "Arbitrum One / Orbit",
-      contractAddress: "0x912CE59144191C1204E64559FE8253a0e49E6548",
-      ...arbData,
-      onChainSynced: Boolean(market?.live),
-      category: "Capa L2/L3",
-    },
-    {
-      id: "pol",
-      symbol: "POL",
-      name: "Polygon Ecosystem Token",
-      network: "Polygon PoS / zkEVM",
-      contractAddress: "0x0000000000000000000000000000000000001010",
-      ...polData,
-      onChainSynced: Boolean(market?.live),
-      category: "Capa L2/L3",
-    },
-    {
-      id: "eth",
-      symbol: "ETH",
-      name: "Ethereum (DA & Settlement)",
-      network: "Ethereum / Arbitrum",
-      contractAddress: "0x0000000000000000000000000000000000000000",
-      ...ethData,
-      onChainSynced: Boolean(market?.live),
-      category: "Liquidación L1",
-    },
-  ];
 
   cachedPayload = {
     updatedAt: new Date().toISOString(),
@@ -232,7 +322,7 @@ export default async function handler(req, res) {
       polygonBlock: null,
       guildsSupported: Object.keys(GUILD_NETWORK_MAP).length,
     },
-    tokens,
+    tokens: [xetToken, ...marketTokens],
   };
   cachedAt = now;
 

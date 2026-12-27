@@ -75,6 +75,7 @@ export function TokensPage() {
   const [sortBy, setSortBy] = useState<SortField>("marketCap");
   const [sortDesc, setSortDesc] = useState(true);
   const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<string>("Todos");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -119,15 +120,17 @@ export function TokensPage() {
   const sortedTokens = useMemo(() => {
     const q = search.trim().toLowerCase();
     return [...tokens]
-      .filter(
-        (tk) =>
+      .filter((tk) => {
+        const matchCat = categoryFilter === "Todos" || tk.category === categoryFilter;
+        const matchSearch =
           !q ||
           tk.name.toLowerCase().includes(q) ||
           tk.symbol.toLowerCase().includes(q) ||
-          tk.network.toLowerCase().includes(q)
-      )
+          tk.network.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      })
       .sort((a, b) => (sortDesc ? b[sortBy] - a[sortBy] : a[sortBy] - b[sortBy]));
-  }, [tokens, search, sortBy, sortDesc]);
+  }, [tokens, search, categoryFilter, sortBy, sortDesc]);
 
   const cycleSort = () => {
     const order: SortField[] = ["marketCap", "price", "change24h", "volume24h"];
@@ -231,6 +234,24 @@ export function TokensPage() {
               {error}
             </div>
           )}
+
+          {/* Category Filter Pills */}
+          <div className="flex flex-wrap gap-2">
+            {["Todos", "Ecosistema XETCore", "Principales", "Stablecoins", "L2 / Infraestructura"].map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                  categoryFilter === cat
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "border-border bg-card hover:bg-secondary text-muted-foreground"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
 
           <div className="rounded-xl border border-border bg-card overflow-x-auto">
             <table className="w-full text-sm">
