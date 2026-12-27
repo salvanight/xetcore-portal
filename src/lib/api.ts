@@ -10,12 +10,16 @@ export interface TokenItem {
   marketCap: number;
   totalSupply: number;
   onChainSynced: boolean;
+  priceSource?: string;
   category: string;
   sparkline: number[];
 }
 
 export interface TokensResponse {
   updatedAt: string;
+  feedProvider?: string;
+  liveFeed?: boolean;
+  cached?: boolean;
   networks: {
     arbitrumBlock: number | null;
     polygonBlock: number | null;
@@ -152,7 +156,7 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   getHealth: () => fetchJson<HealthResponse>("/health"),
-  getTokens: () => fetchJson<TokensResponse>("/api/tokens"),
+  getTokens: (refresh = false) => fetchJson<TokensResponse>(refresh ? "/api/tokens?refresh=1" : "/api/tokens"),
   getPortfolio: (address: string) => fetchJson<PortfolioResponse>(`/api/portfolio/${address}`),
   getBlogPosts: (params?: { category?: string; q?: string }) => {
     const qs = new URLSearchParams();

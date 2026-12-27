@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ExternalLink,
   Search,
+  Radio,
 } from "lucide-react";
 import { Link } from "../lib/router";
 import { useAuth } from "../lib/auth";
@@ -17,12 +18,60 @@ import { useI18n } from "../lib/i18n";
 type TabId = "mercado" | "portafolio" | "transacciones";
 type SortField = "marketCap" | "price" | "change24h" | "volume24h";
 
+function MiniSparkline({ data, positive }: { data: number[]; positive: boolean }) {
+  if (!data || data.length < 2) return null;
+  const min = Math.min(...data);
+  const max = Math.max(...data);
+  const range = max - min || 1;
+  const w = 72;
+  const h = 22;
+  const pts = data
+    .map((v, i) => {
+      const x = (i / (data.length - 1)) * w;
+      const y = h - ((v - min) / range) * (h - 4) - 2;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="inline-block overflow-visible">
+      <polyline
+        fill="none"
+        stroke={positive ? "#10b981" : "#f43f5e"}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        points={pts}
+      />
+    </svg>
+  );
+}
+
+function formatPrice(price: number) {
+  if (price >= 100) {
+    return `$${price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+  if (price >= 1) {
+    return `$${price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+  }
+  return `$${price.toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}`;
+}
+
+function formatCompactUsd(value: number) {
+  if (!value) return "—";
+  if (value >= 1_000_000_000) return `$${(value / 1_000_000_000).toFixed(2)}B`;
+  if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(2)}M`;
+  if (value >= 1_000) return `$${(value / 1_000).toFixed(1)}K`;
+  return `$${value.toFixed(2)}`;
+}
+
 export function TokensPage() {
   const { t } = useI18n();
   const { user, connectWallet } = useAuth();
   const [tab, setTab] = useState<TabId>("mercado");
   const [tokens, setTokens] = useState<TokenItem[]>([]);
   const [updatedAt, setUpdatedAt] = useState<string>("");
+  const [feedProvider, setFeedProvider] = useState<string>("");
+  const [liveFeed, setLiveFeed] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<SortField>("marketCap");
   const [sortDesc, setSortDesc] = useState(true);
   const [search, setSearch] = useState("");
@@ -32,13 +81,15 @@ export function TokensPage() {
   const [portfolio, setPortfolio] = useState<PortfolioResponse | null>(null);
   const [portfolioLoading, setPortfolioLoading] = useState(false);
 
-  const loadTokens = async () => {
+  const loadTokens = async (force = false) => {
     setLoading(true);
     setError(null);
     try {
-      const data = await api.getTokens();
+      const data = await api.getTokens(force);
       setTokens(data.tokens);
       setUpdatedAt(data.updatedAt);
+      setFeedProvider(data.feedProvider || "Live API");
+      setLiveFeed(Boolean(data.liveFeed));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error");
     } finally {
@@ -47,7 +98,9 @@ export function TokensPage() {
   };
 
   useEffect(() => {
-    loadTokens();
+    loadTokens(false);
+    const interval = setInterval(() => loadTokens(false), 60_000);
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
@@ -93,12 +146,18 @@ export function TokensPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight">{t.tokens.title}</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-3xl font-bold tracking-tight">{t.tokens.title}</h1>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-border bg-secondary/70 text-xs font-medium">
+              <Radio className={`w-3.5 h-3.5 ${liveFeed ? "text-emerald-500 animate-pulse" : "text-amber-500"}`} />
+              <span>{feedProvider || "Live API"} · 60s</span>
+            </span>
+          </div>
           <p className="text-muted-foreground">{t.tokens.subtitle}</p>
         </div>
         <button
           type="button"
-          onClick={loadTokens}
+          onClick={() => loadTokens(true)}
           className="inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-border bg-card hover:bg-secondary text-sm font-medium self-start"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
@@ -181,6 +240,7 @@ export function TokensPage() {
                   <th className="py-3 px-4">{t.tokens.colNetwork}</th>
                   <th className="py-3 px-4 text-right">{t.tokens.colPrice}</th>
                   <th className="py-3 px-4 text-right">{t.tokens.col24h}</th>
+                  <th className="py-3 px-4 text-center">7d</th>
                   <th className="py-3 px-4 text-right">{t.tokens.colVolume}</th>
                   <th className="py-3 px-4 text-right">{t.tokens.colMcap}</th>
                   <th className="py-3 px-4 text-center">{t.tokens.colStatus}</th>
@@ -200,7 +260,7 @@ export function TokensPage() {
                       </div>
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono font-medium">
-                      ${token.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      {formatPrice(token.price)}
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono">
                       <span
@@ -213,16 +273,19 @@ export function TokensPage() {
                         {token.change24h.toFixed(2)}%
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-right font-mono text-muted-foreground">
-                      ${(token.volume24h / 1_000_000).toFixed(2)}M
+                    <td className="py-3.5 px-4 text-center">
+                      <MiniSparkline data={token.sparkline} positive={token.change24h >= 0} />
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono text-muted-foreground">
-                      ${(token.marketCap / 1_000_000).toFixed(1)}M
+                      {formatCompactUsd(token.volume24h)}
+                    </td>
+                    <td className="py-3.5 px-4 text-right font-mono text-muted-foreground">
+                      {formatCompactUsd(token.marketCap)}
                     </td>
                     <td className="py-3.5 px-4 text-center">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-secondary text-secondary-foreground">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-secondary text-secondary-foreground whitespace-nowrap">
                         <CheckCircle2 className={`w-3 h-3 ${token.onChainSynced ? "text-emerald-500" : "text-amber-500"}`} />
-                        {token.onChainSynced ? "On-chain" : "Relayer"}
+                        {token.priceSource || (token.onChainSynced ? "Live" : "Ref")}
                       </span>
                     </td>
                   </tr>
@@ -285,7 +348,7 @@ export function TokensPage() {
                       </div>
                       <p className="text-2xl font-mono font-semibold">{h.balance.toLocaleString("en-US")}</p>
                       <p className="text-xs text-muted-foreground">
-                        ≈ ${h.valueUsd.toLocaleString("en-US", { minimumFractionDigits: 2 })} USD
+                        ≈ ${h.valueUsd.toLocaleString("en-US", { minimumFractionDigits: 2 })} USD ({formatPrice(h.price)})
                       </p>
                     </div>
                   ))}

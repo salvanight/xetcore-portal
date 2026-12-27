@@ -1,13 +1,34 @@
-export default function handler(req, res) {
+async function getLiveSpotPrices() {
+  try {
+    const res = await fetch(
+      "https://api.coingecko.com/api/v3/simple/price?ids=ethereum,usd-coin&vs_currencies=usd",
+      { headers: { Accept: "application/json" } }
+    );
+    if (res.ok) {
+      const d = await res.json();
+      return {
+        eth: Number(d?.ethereum?.usd) || 1578.09,
+        usdc: Number(d?.["usd-coin"]?.usd) || 1.0,
+      };
+    }
+  } catch {
+    // fallback below
+  }
+  return { eth: 1578.09, usdc: 1.0 };
+}
+
+export default async function handler(req, res) {
   const { address } = req.query || {};
   if (!address || !/^0x[a-fA-F0-9]{40}$/.test(String(address))) {
     return res.status(400).json({ error: "Dirección Ethereum inválida" });
   }
 
+  const prices = await getLiveSpotPrices();
+
   const holdings = [
-    { symbol: "XET", name: "XETCore Token", balance: 12500, price: 1.42, valueUsd: 17750.0, network: "Arbitrum Orbit L3" },
-    { symbol: "USDC.e", name: "Bridged USDC (Escrow)", balance: 8420, price: 1.0, valueUsd: 8420.0, network: "Polygon" },
-    { symbol: "ETH", name: "Ether", balance: 1.45, price: 3285.5, valueUsd: 4763.98, network: "Arbitrum" },
+    { symbol: "XET", name: "XETCore Token", balance: 12500, price: 1.0, valueUsd: 12500.0, network: "Arbitrum Orbit L3" },
+    { symbol: "USDC.e", name: "Bridged USDC (Escrow)", balance: 8420, price: prices.usdc, valueUsd: +(8420 * prices.usdc).toFixed(2), network: "Polygon" },
+    { symbol: "ETH", name: "Ether", balance: 1.45, price: prices.eth, valueUsd: +(1.45 * prices.eth).toFixed(2), network: "Arbitrum" },
   ];
 
   const totalUsd = +holdings.reduce((acc, h) => acc + h.valueUsd, 0).toFixed(2);
