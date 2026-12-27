@@ -1,8 +1,162 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { BLOG_POSTS } from "../_data.js";
 
-export default function handler(req, res) {
-  const { category, q } = req.query || {};
-  let posts = [...BLOG_POSTS];
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const FEED_PATH = path.resolve(__dirname, "../_news-feed.json");
+
+const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
+let liveCuratedCache = null;
+let liveCuratedAt = 0;
+
+const RSS_SOURCES = [
+  { name: "CoinDesk", url: "https://www.coindesk.com/arc/outboundfeeds/rss/", defaultCategory: "Noticias", defaultTags: ["Crypto", "Mercados", "Web3"], limit: 3 },
+  { name: "Cointelegraph", url: "https://cointelegraph.com/rss", defaultCategory: "Tecnología", defaultTags: ["Blockchain", "L2", "DeFi"], limit: 3 },
+  { name: "Supply Chain Dive", url: "https://www.supplychaindive.com/feeds/news/", defaultCategory: "Análisis", defaultTags: ["Logística", "Supply Chain", "Comercio"], limit: 3 },
+  { name: "FreightWaves", url: "https://www.freightwaves.com/feed", defaultCategory: "Noticias", defaultTags: ["Transporte", "Puertos", "Fincoterms"], limit: 2 },
+];
+
+function stripHtml(raw = "") {
+  return String(raw)
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;|&#8217;/g, "'")
+    .replace(/&#8220;|&#8221;/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function slugify(text) {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 72);
+}
+
+function extractTag(block, tagName) {
+  const match = block.match(new RegExp(`<${tagName}[^>]*>([\\s\\S]*?)<\\/${tagName}>`, "i"));
+  return match ? stripHtml(match[1]) : "";
+}
+
+function classifyCategory(title, desc, fallback) {
+  const hay = `${title} ${desc}`.toLowerCase();
+  if (/(arbitrum|polygon|zk|rollup|ethereum|smart contract|layer 2|solidity|protocol)/.test(hay)) return "Tecnología";
+  if (/(supply chain|freight|port|tariff|export|import|logistics|shipping|trade|cargo|container)/.test(hay)) return "Análisis";
+  if (/(tutorial|guide|sdk|api|developer|rust|wasm)/.test(hay)) return "Programación";
+  return fallback;
+}
+
+async function fetchRssSource(source) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 4500);
+  try {
+    const res = await fetch(source.url, {
+      signal: ctrl.signal,
+      headers: { "User-Agent": "XETCore-NewsBot/1.0 (+https://www.xetcore.com)" },
+    });
+    if (!res.ok) return [];
+    const xml = await res.text();
+    const blocks = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
+    const out = [];
+    for (const block of blocks.slice(0, source.limit)) {
+      const title = extractTag(block, "title");
+      const link = extractTag(block, "link");
+      const rawDesc = extractTag(block, "description") || extractTag(block, "content:encoded");
+      const pubRaw = extractTag(block, "pubDate") || extractTag(block, "dc:date");
+      if (!title || !link) continue;
+      const summary = rawDesc.length > 260 ? `${rawDesc.slice(0, 257).trimEnd()}...` : rawDesc || title;
+      const publishedAt = pubRaw && !Number.isNaN(Date.parse(pubRaw))
+        ? new Date(pubRaw).toISOString().slice(0, 10)
+        : new Date().toISOString().slice(0, 10);
+      const slug = `news-${slugify(title)}`;
+      out.push({
+        id: slug,
+        slug,
+        title,
+        excerpt: summary,
+        content: [
+          summary,
+          `Resumen curado automáticamente cada 12 horas por XETCore News Bot a partir del reporte original de ${source.name}.`,
+          `Relevancia XETCore: seguimiento continuo de mercados cripto, redes L2 (Arbitrum / Polygon) y comercio exterior global.`,
+        ],
+        category: classifyCategory(title, summary, source.defaultCategory),
+        author: `XETCore News Bot · vía ${source.name}`,
+        sourceName: source.name,
+        sourceUrl: link,
+        curatedByBot: true,
+        publishedAt,
+        readTime: "2 min",
+        views: 120,
+        featured: false,
+        tags: [...source.defaultTags, "Curado 12h"],
+      });
+    }
+    return out;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function readSeedFeed() {
+  try {
+    if (fs.existsSync(FEED_PATH)) {
+      const parsed = JSON.parse(fs.readFileSync(FEED_PATH, "utf8"));
+      return { posts: Array.isArray(parsed.posts) ? parsed.posts : [], lastRunAt: parsed.lastRunAt || null };
+    }
+  } catch {}
+  return { posts: [], lastRunAt: null };
+}
+
+export async function getAllCombinedPosts(forceRefresh = false) {
+  const now = Date.now();
+  const seed = readSeedFeed();
+
+  if (forceRefresh || !liveCuratedCache || now - liveCuratedAt >= TWELVE_HOURS_MS) {
+    const fetched = (await Promise.all(RSS_SOURCES.map(fetchRssSource))).flat();
+    if (fetched.length > 0) {
+      const seen = new Set();
+      const mergedCurated = [];
+      for (const p of [...fetched, ...seed.posts]) {
+        const k = p.sourceUrl || p.slug;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        mergedCurated.push(p);
+      }
+      liveCuratedCache = mergedCurated.slice(0, 30);
+      liveCuratedAt = now;
+    } else if (!liveCuratedCache) {
+      liveCuratedCache = seed.posts;
+      liveCuratedAt = now;
+    }
+  }
+
+  const combined = [...BLOG_POSTS, ...(liveCuratedCache || [])].sort((a, b) =>
+    String(b.publishedAt).localeCompare(String(a.publishedAt))
+  );
+
+  return {
+    combined,
+    lastBotRunAt: new Date(liveCuratedAt || Date.now()).toISOString(),
+    curatedCount: (liveCuratedCache || []).length,
+  };
+}
+
+export default async function handler(req, res) {
+  // Vercel Edge CDN automatically revalidates every 12 hours (43200s)
+  res.setHeader("Cache-Control", "s-maxage=43200, stale-while-revalidate=86400");
+  const { category, q, refresh } = req.query || {};
+  const { combined, lastBotRunAt, curatedCount } = await getAllCombinedPosts(refresh === "1");
+  let posts = [...combined];
 
   if (category && category !== "todas") {
     const normalized = String(category).toLowerCase();
@@ -20,8 +174,15 @@ export default function handler(req, res) {
 
   const categories = ["Tecnología", "Programación", "Tutorial", "Análisis", "Noticias"].map((name) => ({
     name,
-    count: BLOG_POSTS.filter((p) => p.category === name).length,
+    count: combined.filter((p) => p.category === name).length,
   }));
 
-  res.status(200).json({ posts, categories, total: posts.length });
+  res.status(200).json({
+    posts,
+    categories,
+    total: posts.length,
+    schedule: "every 12 hours (s-maxage=43200)",
+    lastBotRunAt,
+    curatedCount,
+  });
 }

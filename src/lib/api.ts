@@ -63,6 +63,9 @@ export interface BlogPost {
   content: string[];
   category: string;
   author: string;
+  sourceName?: string;
+  sourceUrl?: string;
+  curatedByBot?: boolean;
   publishedAt: string;
   readTime: string;
   views: number;

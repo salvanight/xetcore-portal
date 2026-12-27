@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ArrowLeft, Calendar, Clock, Eye, Mail, Search, Tag } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Eye, Mail, Search, Tag, ExternalLink, Bot } from "lucide-react";
 import { Link } from "../lib/router";
 import { api, type BlogPost } from "../lib/api";
 import { useI18n } from "../lib/i18n";
@@ -107,6 +107,26 @@ export function BlogPage({ category, slug }: { category?: string; slug?: string 
             <p key={idx}>{p}</p>
           ))}
         </div>
+        {selectedPost.sourceUrl && (
+          <div className="rounded-xl border border-border bg-secondary/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Bot className="w-4 h-4 text-emerald-500 shrink-0" />
+              <span>
+                Curado automáticamente cada 12h · Fuente original:{" "}
+                <strong className="text-foreground">{selectedPost.sourceName || "Fuente externa"}</strong>
+              </span>
+            </div>
+            <a
+              href={selectedPost.sourceUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:opacity-90 shrink-0 self-start"
+            >
+              <span>Leer artículo original</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        )}
         <div className="flex flex-wrap gap-2 pt-4 border-t border-border">
           {selectedPost.tags.map((tag) => (
             <span key={tag} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-secondary text-xs">
@@ -158,9 +178,17 @@ export function BlogPage({ category, slug }: { category?: string; slug?: string 
                 className="block rounded-xl border border-border bg-card p-6 space-y-3 hover:border-foreground/30 transition-colors"
               >
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span className="px-2.5 py-0.5 rounded-full bg-secondary text-secondary-foreground font-medium">
-                    {post.category}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="px-2.5 py-0.5 rounded-full bg-secondary text-secondary-foreground font-medium">
+                      {post.category}
+                    </span>
+                    {post.curatedByBot && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-medium">
+                        <Bot className="w-3 h-3" />
+                        {post.sourceName || "Bot 12h"}
+                      </span>
+                    )}
+                  </div>
                   <div className="flex items-center gap-3">
                     <span>{post.publishedAt}</span>
                     <span>•</span>
