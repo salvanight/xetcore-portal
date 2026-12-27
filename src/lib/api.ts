@@ -161,14 +161,16 @@ export const api = {
   getHealth: () => fetchJson<HealthResponse>("/health"),
   getTokens: (refresh = false) => fetchJson<TokensResponse>(refresh ? "/api/tokens?refresh=1" : "/api/tokens"),
   getPortfolio: (address: string) => fetchJson<PortfolioResponse>(`/api/portfolio/${address}`),
-  getBlogPosts: (params?: { category?: string; q?: string }) => {
+  getBlogPosts: (params?: { category?: string; q?: string; lang?: string }) => {
     const qs = new URLSearchParams();
     if (params?.category) qs.set("category", params.category);
     if (params?.q) qs.set("q", params.q);
+    if (params?.lang) qs.set("lang", params.lang);
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return fetchJson<BlogResponse>(`/api/blog/posts${suffix}`);
   },
-  getBlogPost: (slug: string) => fetchJson<{ post: BlogPost }>(`/api/blog/posts/${slug}`),
+  getBlogPost: (slug: string, lang?: string) =>
+    fetchJson<{ post: BlogPost }>(`/api/blog/posts/${slug}${lang ? `?lang=${lang}` : ""}`),
   subscribeNewsletter: (email: string) =>
     fetchJson<{ success: boolean; message: string }>("/api/blog/subscribe", {
       method: "POST",

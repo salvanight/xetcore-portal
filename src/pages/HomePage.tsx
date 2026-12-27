@@ -14,14 +14,15 @@ import { api, type BlogPost, type HealthResponse } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 
 export function HomePage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    Promise.allSettled([api.getBlogPosts(), api.getHealth()]).then(([postsRes, healthRes]) => {
+    setLoading(true);
+    Promise.allSettled([api.getBlogPosts({ lang }), api.getHealth()]).then(([postsRes, healthRes]) => {
       if (!active) return;
       if (postsRes.status === "fulfilled") setPosts(postsRes.value.posts);
       if (healthRes.status === "fulfilled") setHealth(healthRes.value);
@@ -30,7 +31,7 @@ export function HomePage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [lang]);
 
   const guildCount = Object.keys(health?.guildRouter || {}).length;
 

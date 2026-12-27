@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { BLOG_POSTS } from "../_data.js";
+import { translatePostsList } from "./_translate.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FEED_PATH = path.resolve(__dirname, "../_news-feed.json");
@@ -151,12 +152,26 @@ export async function getAllCombinedPosts(forceRefresh = false) {
   };
 }
 
+const translatedListCache = {};
+
 export default async function handler(req, res) {
-  // Vercel Edge CDN automatically revalidates every 12 hours (43200s)
+  // Vercel Edge CDN automatically revalidates every 12 hours (43200s) per query (?lang=es|en|zh)
   res.setHeader("Cache-Control", "s-maxage=43200, stale-while-revalidate=86400");
-  const { category, q, refresh } = req.query || {};
+  const { category, q, refresh, lang: rawLang } = req.query || {};
+  const lang = ["es", "en", "zh"].includes(String(rawLang)) ? String(rawLang) : "es";
+
   const { combined, lastBotRunAt, curatedCount } = await getAllCombinedPosts(refresh === "1");
-  let posts = [...combined];
+
+  const cacheEntry = translatedListCache[lang];
+  let localizedAll;
+  if (refresh !== "1" && cacheEntry && cacheEntry.lastBotRunAt === lastBotRunAt) {
+    localizedAll = cacheEntry.posts;
+  } else {
+    localizedAll = await translatePostsList(combined, lang);
+    translatedListCache[lang] = { lastBotRunAt, posts: localizedAll };
+  }
+
+  let posts = [...localizedAll];
 
   if (category && category !== "todas") {
     const normalized = String(category).toLowerCase();
@@ -174,13 +189,14 @@ export default async function handler(req, res) {
 
   const categories = ["Tecnología", "Programación", "Tutorial", "Análisis", "Noticias"].map((name) => ({
     name,
-    count: combined.filter((p) => p.category === name).length,
+    count: localizedAll.filter((p) => p.category === name).length,
   }));
 
   res.status(200).json({
     posts,
     categories,
     total: posts.length,
+    lang,
     schedule: "every 12 hours (s-maxage=43200)",
     lastBotRunAt,
     curatedCount,

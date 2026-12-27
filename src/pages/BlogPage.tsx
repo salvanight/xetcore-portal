@@ -5,7 +5,7 @@ import { api, type BlogPost } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 
 export function BlogPage({ category, slug }: { category?: string; slug?: string }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [categories, setCategories] = useState<{ name: string; count: number }[]>([]);
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
@@ -20,7 +20,7 @@ export function BlogPage({ category, slug }: { category?: string; slug?: string 
 
     if (slug) {
       api
-        .getBlogPost(slug)
+        .getBlogPost(slug, lang)
         .then((res) => {
           if (active) setSelectedPost(res.post);
         })
@@ -33,7 +33,7 @@ export function BlogPage({ category, slug }: { category?: string; slug?: string 
     } else {
       setSelectedPost(null);
       api
-        .getBlogPosts({ category, q: search || undefined })
+        .getBlogPosts({ category, q: search || undefined, lang })
         .then((res) => {
           if (!active) return;
           setPosts(res.posts);
@@ -47,7 +47,7 @@ export function BlogPage({ category, slug }: { category?: string; slug?: string 
     return () => {
       active = false;
     };
-  }, [category, slug, search]);
+  }, [category, slug, search, lang]);
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
