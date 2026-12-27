@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { escapeHtml, getAdminEmail, sendMail, wrapEmailHtml } from "../_email.js";
+import { escapeHtml, getAdminEmail, sendMail, wrapEmailHtml } from "./_email.js";
 
 export const config = {
   api: {
@@ -48,23 +48,40 @@ function verifySvixSignature(rawBody, headers, secret) {
   });
 }
 
+function isSendAuthorized(req) {
+  const expected = process.env.EMAIL_API_KEY;
+  if (!expected) return false;
+
+  const authHeader = String(req.headers.authorization || "");
+  const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  const token = bearer || String(req.headers["x-email-api-key"] || "").trim();
+  if (!token) return false;
+
+  const a = Buffer.from(token, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 async function fetchReceivedEmail(emailId) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey || !emailId) return null;
 
-  const response = await fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(emailId)}`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-  });
+  const response = await fetch(
+    `https://api.resend.com/emails/receiving/${encodeURIComponent(emailId)}`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+    }
+  );
 
   if (!response.ok) return null;
   return response.json();
 }
 
-export default async function handler(req, res) {
+async function handleInbound(req, res) {
   if (req.method === "GET") {
     return res.status(200).json({
       status: "ready",
@@ -167,4 +184,64 @@ export default async function handler(req, res) {
     forwardedId: forwardResult.id,
     forwardedTo: getAdminEmail(),
   });
+}
+
+async function handleSend(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  if (!isSendAuthorized(req)) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  const rawBody = await readRawBody(req);
+  let body;
+  try {
+    body = JSON.parse(rawBody || "{}");
+  } catch {
+    return res.status(400).json({ error: "Invalid JSON payload" });
+  }
+
+  const { to, subject, html, text, from, replyTo } = body;
+  if (!to || !subject || (!html && !text)) {
+    return res.status(400).json({
+      error: "Campos requeridos: to, subject y (html o text).",
+    });
+  }
+
+  const finalHtml =
+    html ||
+    wrapEmailHtml({
+      title: subject,
+      bodyHtml: `<div style="white-space:pre-wrap;">${escapeHtml(text)}</div>`,
+    });
+
+  const result = await sendMail({
+    to,
+    subject,
+    html: finalHtml,
+    text,
+    from,
+    replyTo: replyTo || "soporte@xetcore.com",
+  });
+
+  if (!result.ok) {
+    return res.status(502).json({ success: false, error: result.error });
+  }
+
+  return res.status(200).json({
+    success: true,
+    id: result.id,
+    from: result.from,
+    usedFallbackFrom: Boolean(result.usedFallbackFrom),
+  });
+}
+
+export default async function handler(req, res) {
+  const action = String(req.query?.action || "").toLowerCase();
+  if (action === "send") {
+    return handleSend(req, res);
+  }
+  return handleInbound(req, res);
 }

@@ -1,6 +1,8 @@
 {
   "rewrites": [
     { "source": "/health", "destination": "/api/health" },
+    { "source": "/api/email/inbound", "destination": "/api/email?action=inbound" },
+    { "source": "/api/email/send", "destination": "/api/email?action=send" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
