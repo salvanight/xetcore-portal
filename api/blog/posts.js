@@ -18,18 +18,36 @@ const RSS_SOURCES = [
   { name: "FreightWaves", url: "https://www.freightwaves.com/feed", defaultCategory: "Noticias", defaultTags: ["Transporte", "Puertos", "Fincoterms"], limit: 2 },
 ];
 
-function stripHtml(raw = "") {
-  return String(raw)
+function decodeEntities(str = "") {
+  return String(str)
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/<[^>]+>/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;|&#8217;/g, "'")
+    .replace(/&#39;|&apos;|&#8217;|&#x27;/gi, "'")
     .replace(/&#8220;|&#8221;/g, '"')
-    .replace(/\s+/g, " ")
-    .trim();
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+}
+
+function stripHtml(raw = "") {
+  let text = decodeEntities(decodeEntities(raw));
+  text = text
+    .replace(/<figure[\s\S]*?<\/figure>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ");
+  text = decodeEntities(text).replace(/<[^>]+>/g, " ");
+  return text.replace(/\s+/g, " ").trim();
+}
+
+function cleanExcerpt(text, maxLen = 360) {
+  if (!text) return "";
+  if (text.length <= maxLen) return text;
+  const slice = text.slice(0, maxLen);
+  const lastSpace = slice.lastIndexOf(" ");
+  return `${(lastSpace > 80 ? slice.slice(0, lastSpace) : slice).trimEnd()}...`;
 }
 
 function slugify(text) {
@@ -73,7 +91,7 @@ async function fetchRssSource(source) {
       const rawDesc = extractTag(block, "description") || extractTag(block, "content:encoded");
       const pubRaw = extractTag(block, "pubDate") || extractTag(block, "dc:date");
       if (!title || !link) continue;
-      const summary = rawDesc.length > 260 ? `${rawDesc.slice(0, 257).trimEnd()}...` : rawDesc || title;
+      const summary = cleanExcerpt(rawDesc || title, 360);
       const publishedAt = pubRaw && !Number.isNaN(Date.parse(pubRaw))
         ? new Date(pubRaw).toISOString().slice(0, 10)
         : new Date().toISOString().slice(0, 10);
