@@ -35,6 +35,7 @@ export interface PortfolioHolding {
   price: number;
   valueUsd: number;
   network: string;
+  isTestnet?: boolean;
 }
 
 export interface PortfolioTx {
@@ -50,8 +51,11 @@ export interface PortfolioTx {
 export interface PortfolioResponse {
   address: string;
   liveOnChain: boolean;
+  networksScanned?: string[];
   totalUsd: number;
+  xetTestnetBalance?: number;
   holdings: PortfolioHolding[];
+  testnetHoldings?: PortfolioHolding[];
   transactions: PortfolioTx[];
 }
 

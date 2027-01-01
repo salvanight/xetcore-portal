@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { BLOG_POSTS } from "../_data.js";
-import { translatePostsList } from "./_translate.js";
+import { translatePostsList, translateSinglePost } from "./_translate.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FEED_PATH = path.resolve(__dirname, "../_news-feed.json");
@@ -175,10 +175,19 @@ const translatedListCache = {};
 export default async function handler(req, res) {
   // Vercel Edge CDN automatically revalidates every 12 hours (43200s) per query (?lang=es|en|zh)
   res.setHeader("Cache-Control", "s-maxage=43200, stale-while-revalidate=86400");
-  const { category, q, refresh, lang: rawLang } = req.query || {};
+  const { category, q, refresh, slug, lang: rawLang } = req.query || {};
   const lang = ["es", "en", "zh"].includes(String(rawLang)) ? String(rawLang) : "es";
 
   const { combined, lastBotRunAt, curatedCount } = await getAllCombinedPosts(refresh === "1");
+
+  if (slug) {
+    const post = combined.find((p) => p.slug === slug || p.id === slug);
+    if (!post) {
+      return res.status(404).json({ error: "Publicación no encontrada" });
+    }
+    const localized = await translateSinglePost(post, lang);
+    return res.status(200).json({ post: localized, lang });
+  }
 
   const cacheEntry = translatedListCache[lang];
   let localizedAll;

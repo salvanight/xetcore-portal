@@ -428,6 +428,103 @@ export function UseCasesPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+      {/* Flagship Real-World Case Study: Ubicated.com × XEtcore */}
+      <section className="rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-emerald-500/10 via-card to-card p-6 sm:p-10 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 font-mono text-xs font-semibold text-emerald-500">
+            <Sparkles className="w-3.5 h-3.5" />
+            CASO DE ÉXITO EN PRODUCCIÓN · REAL-WORLD WEB3
+          </span>
+          <a
+            href="https://ubicated.com"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-500 hover:underline"
+          >
+            ubicated.com · safeinver.com · wrapspv.com
+            <ArrowRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
+
+        <div className="space-y-3 max-w-4xl">
+          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight">
+            Cómo Ubicated.com lleva la Blockchain y los Smart Contracts al Mundo Real con XEtcore
+          </h2>
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+            <strong>Ubicated™</strong> es el despliegue insignia de la arquitectura híbrida Web2 +
+            Web3 de <strong>XEtcore</strong>. Empresas exportadoras, agentes logísticos, brokers OTC
+            y estructuradores de capital operan con la velocidad de un SaaS moderno (sin comprar gas
+            ni lidiar con llaves privadas), mientras XEtcore respalda cada hito crítico con pruebas
+            criptográficas verificables on-chain.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="rounded-xl border border-border bg-card/90 p-5 space-y-2">
+            <p className="font-mono text-[11px] uppercase text-emerald-500">1. Ubicated™ Core &amp; Logistics</p>
+            <h3 className="font-semibold text-sm">Trazabilidad + Anclaje Merkle</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Envíos marítimos/aéreos, créditos operativos, CRM y lotes OTC de mercancías en tránsito
+              se consolidan en raíces Merkle (<code className="text-foreground">UbicatedEcosystemAnchor</code>)
+              con auditoría inmutable y cero exposición de PII.
+            </p>
+          </div>
+          <div className="rounded-xl border border-border bg-card/90 p-5 space-y-2">
+            <p className="font-mono text-[11px] uppercase text-emerald-500">2. SafeInver™ KYC/KYB &amp; ShockAbsorb™</p>
+            <h3 className="font-semibold text-sm">Identidad Verificable On-Chain</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Certificados de cumplimiento corporativo, swaps Crossborder y coberturas modulares de
+              riesgo se reflejan en <code className="text-foreground">SafeInverMirror</code>,
+              permitiendo verificación instantánea por cualquier contraparte global.
+            </p>
+          </div>
+          <div className="rounded-xl border border-border bg-card/90 p-5 space-y-2">
+            <p className="font-mono text-[11px] uppercase text-emerald-500">3. WrapSPV™ &amp; Fincoterms™</p>
+            <h3 className="font-semibold text-sm">Vehículos SPV y Liquidación por Tramos</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Estructuración de vehículos transnacionales (PE · MX · US), aprobación de tramos y
+              reparto auditable de comisiones OTC en <code className="text-foreground">WrapSPVAndOTCMirror</code>{" "}
+              con liquidación en stablecoins y bonos <code className="text-foreground">XET</code>.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <Link
+            to="/whitepaper"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-xs sm:text-sm font-semibold text-primary-foreground hover:opacity-90"
+          >
+            <BookOpen className="w-4 h-4" />
+            Leer Whitepaper Fincoterms™ &amp; XEtcore
+          </Link>
+          <a
+            href="https://ubicated.com"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-xs sm:text-sm font-medium hover:bg-secondary"
+          >
+            Explorar Ubicated.com
+            <ArrowRight className="w-4 h-4" />
+          </a>
+          <a
+            href="https://www.safeinver.com"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-xs sm:text-sm font-medium hover:bg-secondary"
+          >
+            Explorar SafeInver.com
+          </a>
+          <a
+            href="https://www.wrapspv.com"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-xs sm:text-sm font-medium hover:bg-secondary"
+          >
+            Explorar WrapSPV.com
+          </a>
+        </div>
+      </section>
+
       {/* Hero Header */}
       <section className="space-y-4 max-w-4xl">
         <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-secondary/70 text-xs font-medium">

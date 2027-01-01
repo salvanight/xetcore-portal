@@ -9,6 +9,7 @@ import { DocsPage } from "./pages/DocsPage";
 import { DaoPage, NewProposalPage } from "./pages/DaoPage";
 import { LoginPage, RegisterPage, RecoverPasswordPage } from "./pages/AuthPages";
 import { SupportPage, LegalPage } from "./pages/SupportAndLegalPages";
+import { WhitepaperPage } from "./pages/WhitepaperPage";
 
 function App() {
   const { pathname } = useRouter();
@@ -32,6 +33,8 @@ function App() {
   } else if (path.startsWith("/publicaciones/")) {
     const slug = path.replace("/publicaciones/", "");
     content = <BlogPage slug={slug} />;
+  } else if (path === "/whitepaper") {
+    content = <WhitepaperPage />;
   } else if (path === "/docs") {
     content = <DocsPage />;
   } else if (path.startsWith("/docs/")) {

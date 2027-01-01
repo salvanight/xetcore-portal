@@ -1,17 +1,31 @@
 import { escapeHtml, getAdminEmail, sendMail, wrapEmailHtml } from "./_email.js";
+import { dbQuery } from "./_db.js";
+import { checkGlobalRateLimit, getClientIp, validateAntiBotEmail } from "./_security.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const { name, email, subject, message } = req.body || {};
+  const { name, email, subject, message, website } = req.body || {};
   if (!name || !email || !subject || !message) {
     return res.status(400).json({ error: "Todos los campos son obligatorios." });
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).json({ error: "Correo electrónico inválido." });
+  const emailCheck = validateAntiBotEmail(email, website);
+  if (!emailCheck.ok) {
+    return res.status(400).json({ error: emailCheck.error });
+  }
+
+  const ip = getClientIp(req);
+  const [ipRl, globalRl] = await Promise.all([
+    checkGlobalRateLimit({ key: `support_ip:${ip}`, limit: 3, windowSeconds: 3600 }),
+    checkGlobalRateLimit({ key: "resend_global_day", limit: 40, windowSeconds: 86400 }),
+  ]);
+  if (!ipRl.allowed || !globalRl.allowed) {
+    return res.status(429).json({
+      error: "Límite de envíos alcanzado. Intenta nuevamente más tarde.",
+    });
   }
 
   const ticket = {
@@ -22,6 +36,13 @@ export default async function handler(req, res) {
     createdAt: new Date().toISOString(),
     status: "recibido",
   };
+
+  await dbQuery(
+    `INSERT INTO xetcore_support_tickets (id, name, email, subject, message, status)
+     VALUES ($1, $2, $3, $4, $5, 'recibido')
+     ON CONFLICT (id) DO NOTHING`,
+    [ticket.id, ticket.name, ticket.email, ticket.subject, String(message).trim()]
+  ).catch(() => {});
 
   const adminHtml = wrapEmailHtml({
     title: `Nuevo ticket de soporte: ${ticket.id}`,

@@ -1,20 +1,117 @@
 import { GUILD_NETWORK_MAP } from "./_data.js";
+import { dbQuery } from "./_db.js";
 
-export default function handler(_req, res) {
+async function fetchBlockNumber(rpcUrl) {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const r = await fetch(rpcUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j?.result ? parseInt(j.result, 16) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function probeL3Node(id, label, region, role, baseUrl) {
+  if (!baseUrl) {
+    return { id, label, region, role, status: "pending", latencyMs: null };
+  }
+  const cleanUrl = baseUrl.replace(/\/+$/, "");
+  const start = Date.now();
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    const r = await fetch(`${cleanUrl}/health`, { signal: controller.signal });
+    clearTimeout(timer);
+    const latencyMs = Date.now() - start;
+    if (!r.ok) {
+      return { id, label, region, role, status: "degraded", latencyMs, httpStatus: r.status };
+    }
+    const body = await r.json().catch(() => ({}));
+    return {
+      id,
+      label,
+      region: body?.region || region,
+      role: body?.role || role,
+      status: body?.status === "ok" ? "online" : "degraded",
+      latencyMs,
+      timestamp: body?.timestamp || new Date().toISOString(),
+    };
+  } catch {
+    return { id, label, region, role, status: "offline", latencyMs: Date.now() - start };
+  }
+}
+
+export default async function handler(_req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  const arbRpc = process.env.ARB_RPC_URL || "https://sepolia-rollup.arbitrum.io/rpc";
+  const polRpc = process.env.POL_RPC_URL || "https://polygon-amoy-bor-rpc.publicnode.com";
+  const node2Url = process.env.XETCORE_NODE2_URL || "http://35.253.158.223";
+  const node3Url = process.env.XETCORE_NODE3_URL || "http://3.95.207.99";
+
+  const [arbBlock, polBlock, node2, node3, statsRes] = await Promise.all([
+    fetchBlockNumber(arbRpc),
+    fetchBlockNumber(polRpc),
+    probeL3Node("node2-gcp", "XETCore L3 Node 2 (US-Central)", "us-central1", "replica-watcher-relayer", node2Url),
+    probeL3Node("node3-aws", "XETCore L3 Node 3 (US-East)", "us-east-1", "watcher-backup-relayer", node3Url),
+    dbQuery(
+      `SELECT
+        (SELECT COUNT(*)::int FROM xetcore_templates) AS templates,
+        (SELECT COUNT(*)::int FROM xetcore_instances) AS instances,
+        (SELECT COUNT(*)::int FROM xetcore_dao_proposals) AS proposals`
+    ).catch(() => null),
+  ]);
+
+  const l3Nodes = [node2, node3];
+  const onlineNodes = l3Nodes.filter((n) => n.status === "online").length;
+
   res.status(200).json({
     status: "ok",
-    relayerAddress: "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    relayerAddress:
+      process.env.XETCORE_RELAYER_ADDRESS || "0x96969Bc4290C8f8B86358bF17854f1e3b9E4Eba9",
+    l3Cluster: {
+      onlineNodes,
+      totalActiveNodes: l3Nodes.length,
+      failoverReady: onlineNodes >= 1,
+      nodes: l3Nodes,
+    },
+    metrics: statsRes?.rows?.[0] || { templates: 0, instances: 0, proposals: 0 },
     networks: {
       arbitrum: {
-        rpc: "https://sepolia-rollup.arbitrum.io/rpc",
-        oracle: "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
-        latestBlock: "Orbit L3 Ready",
+        rpc: arbRpc,
+        chainId: 421614,
+        oracle: process.env.ARB_ORACLE_ADDRESS || "Pending Arbitrum Sepolia Faucet",
+        latestBlock: arbBlock ?? "Arbitrum Sepolia Ready",
       },
       polygon: {
-        rpc: "https://polygon-rpc.com",
-        oracle: "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
-        latestBlock: "Polygon PoS Ready",
+        rpc: polRpc,
+        chainId: Number(process.env.POL_CHAIN_ID || 80002),
+        oracle:
+          process.env.POL_ORACLE_ADDRESS || "0x48fb5bAE2C63008DB631BC29777d392CD08cE852",
+        xetToken:
+          process.env.POL_XET_TOKEN_ADDRESS || "0xea439FBD0426890dC0fd7Ce0aDb9eb98c2Ae7195",
+        latestBlock: polBlock ?? "Polygon Amoy Ready",
       },
+    },
+    contracts: {
+      XetcoreGasToken:
+        process.env.POL_XET_TOKEN_ADDRESS || "0xea439FBD0426890dC0fd7Ce0aDb9eb98c2Ae7195",
+      XetcoreOptimisticOracle:
+        process.env.POL_ORACLE_ADDRESS || "0x48fb5bAE2C63008DB631BC29777d392CD08cE852",
+      SafeInverMirror:
+        process.env.XETCORE_SAFEINVER_MIRROR || "0x1C882427f722d80F74bB4e25325cBD270F31fd7A",
+      WrapSPVAndOTCMirror:
+        process.env.XETCORE_WRAPSPV_MIRROR || "0x33ac9eEe11b94912B1ad601190B5eb1697Cc538E",
+      UbicatedEcosystemAnchor:
+        process.env.XETCORE_ECOSYSTEM_ANCHOR || "0xDb8651ED54Dc021e464FE201beFeDCb4dC171091",
     },
     guildRouter: GUILD_NETWORK_MAP,
   });

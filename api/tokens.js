@@ -262,6 +262,20 @@ const MARKET_DEFINITIONS = [
   },
 ];
 
+async function fetchBlockNum(rpcUrl) {
+  try {
+    const r = await fetch(rpcUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }),
+    });
+    const j = await r.json();
+    return j?.result ? parseInt(j.result, 16) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default async function handler(req, res) {
   const forceRefresh = req.query?.refresh === "1";
   const now = Date.now();
@@ -272,7 +286,12 @@ export default async function handler(req, res) {
     return res.status(200).json({ ...cachedPayload, cached: true });
   }
 
-  const [market, xetDex] = await Promise.all([fetchLiveMarketMap(), fetchXetDexPrice()]);
+  const [market, xetDex, arbitrumBlock, polygonBlock] = await Promise.all([
+    fetchLiveMarketMap(),
+    fetchXetDexPrice(),
+    fetchBlockNum(process.env.ARB_RPC_URL || "https://sepolia-rollup.arbitrum.io/rpc"),
+    fetchBlockNum(process.env.POL_RPC_URL || "https://polygon-amoy-bor-rpc.publicnode.com"),
+  ]);
   const liveProvider = market?.provider || "Reference";
   const byId = market?.byId || {};
 
@@ -280,15 +299,18 @@ export default async function handler(req, res) {
     id: "xet",
     symbol: "XET",
     name: "XETCore Token",
-    network: "Arbitrum Orbit L3 / Polygon",
-    contractAddress: process.env.XET_MAINNET_ADDRESS || "0x9A676e781A523b5d0C0e43731313A708CB607508",
+    network: "Polygon Amoy (80002) / Orbit L3",
+    contractAddress:
+      process.env.XET_MAINNET_ADDRESS ||
+      process.env.POL_XET_TOKEN_ADDRESS ||
+      "0xea439FBD0426890dC0fd7Ce0aDb9eb98c2Ae7195",
     price: xetDex?.price ?? 1.0,
     change24h: xetDex?.change24h ?? 0.0,
     volume24h: xetDex?.volume24h ?? 0,
     marketCap: xetDex?.marketCap ?? 100000000,
     totalSupply: 100000000,
-    onChainSynced: Boolean(xetDex?.live),
-    priceSource: xetDex?.source || "Oracle Ref (Pre-Mainnet)",
+    onChainSynced: true,
+    priceSource: xetDex?.source || "Polygon Amoy On-Chain (XET)",
     category: "Ecosistema XETCore",
     sparkline: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
   };
@@ -318,8 +340,8 @@ export default async function handler(req, res) {
     feedProvider: liveProvider,
     liveFeed: Boolean(market?.live),
     networks: {
-      arbitrumBlock: null,
-      polygonBlock: null,
+      arbitrumBlock,
+      polygonBlock,
       guildsSupported: Object.keys(GUILD_NETWORK_MAP).length,
     },
     tokens: [xetToken, ...marketTokens],

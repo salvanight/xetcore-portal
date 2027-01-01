@@ -81,6 +81,28 @@ export function TokensPage() {
 
   const [portfolio, setPortfolio] = useState<PortfolioResponse | null>(null);
   const [portfolioLoading, setPortfolioLoading] = useState(false);
+  const [customWallet, setCustomWallet] = useState("");
+  const [walletError, setWalletError] = useState<string | null>(null);
+
+  const activeWallet = customWallet.trim() || user?.walletAddress || "";
+
+  const loadPortfolio = async (addr: string) => {
+    if (!addr) {
+      setPortfolio(null);
+      return;
+    }
+    setPortfolioLoading(true);
+    setWalletError(null);
+    try {
+      const res = await api.getPortfolio(addr);
+      setPortfolio(res);
+    } catch (err: any) {
+      setPortfolio(null);
+      setWalletError(err?.message || "No se pudo consultar el balance on-chain.");
+    } finally {
+      setPortfolioLoading(false);
+    }
+  };
 
   const loadTokens = async (force = false) => {
     setLoading(true);
@@ -105,17 +127,12 @@ export function TokensPage() {
   }, []);
 
   useEffect(() => {
-    if (!user?.walletAddress) {
+    if (!activeWallet) {
       setPortfolio(null);
       return;
     }
-    setPortfolioLoading(true);
-    api
-      .getPortfolio(user.walletAddress)
-      .then((res) => setPortfolio(res))
-      .catch(() => setPortfolio(null))
-      .finally(() => setPortfolioLoading(false));
-  }, [user?.walletAddress]);
+    loadPortfolio(activeWallet);
+  }, [activeWallet]);
 
   const sortedTokens = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -343,36 +360,121 @@ export function TokensPage() {
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="rounded-xl border border-border bg-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider">{t.tokens.totalBalance}</p>
-                  <p className="text-3xl font-bold mt-1">
+              <div className="rounded-xl border border-border bg-card p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                    {t.tokens.totalBalance} (Mainnet Multi-Chain)
+                  </p>
+                  <p className="text-3xl font-bold">
                     ${portfolio ? portfolio.totalUsd.toLocaleString("en-US", { minimumFractionDigits: 2 }) : "0.00"} USD
                   </p>
-                  <p className="text-xs font-mono text-muted-foreground mt-1">{user.walletAddress}</p>
+                  <p className="text-xs font-mono text-muted-foreground break-all">{activeWallet}</p>
+                  {portfolio?.networksScanned && (
+                    <p className="text-[11px] text-muted-foreground pt-1">
+                      Redes consultadas: {portfolio.networksScanned.join(" · ")}
+                    </p>
+                  )}
                 </div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary text-xs font-medium self-start">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                  {portfolio?.liveOnChain ? t.tokens.onChainMode : t.tokens.relayerMode}
-                </span>
+                <div className="flex flex-wrap items-center gap-2 self-start lg:self-center">
+                  <button
+                    type="button"
+                    onClick={() => loadPortfolio(activeWallet)}
+                    disabled={portfolioLoading}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-secondary text-xs font-medium hover:opacity-90 disabled:opacity-50"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${portfolioLoading ? "animate-spin" : ""}`} />
+                    Actualizar balance
+                  </button>
+                  {user.provider !== "metamask" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        connectWallet().catch((e: any) => setWalletError(e?.message || "Error al conectar MetaMask"))
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:opacity-90"
+                    >
+                      <Wallet className="w-3.5 h-3.5" />
+                      Conectar MetaMask
+                    </button>
+                  )}
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary text-xs font-medium">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                    {portfolio?.liveOnChain ? t.tokens.onChainMode : t.tokens.relayerMode}
+                  </span>
+                </div>
               </div>
+
+              {/* Inspector rápido de cualquier dirección EVM */}
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  value={customWallet}
+                  onChange={(e) => setCustomWallet(e.target.value)}
+                  placeholder="Inspeccionar otra dirección EVM (0x...) o dejar vacío para tu wallet conectada"
+                  className="flex-1 h-9 px-3 rounded-lg border border-input bg-background text-xs font-mono focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+                {customWallet && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomWallet("")}
+                    className="h-9 px-3 rounded-lg border border-border text-xs font-medium hover:bg-secondary"
+                  >
+                    Usar mi wallet
+                  </button>
+                )}
+              </div>
+
+              {walletError && (
+                <div className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-500">
+                  {walletError}
+                </div>
+              )}
 
               {portfolioLoading ? (
                 <div className="h-32 rounded-xl border border-border bg-card animate-pulse" />
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {portfolio?.holdings.map((h) => (
-                    <div key={h.symbol} className="rounded-xl border border-border bg-card p-5 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-lg">{h.symbol}</span>
-                        <span className="text-xs text-muted-foreground">{h.network}</span>
-                      </div>
-                      <p className="text-2xl font-mono font-semibold">{h.balance.toLocaleString("en-US")}</p>
-                      <p className="text-xs text-muted-foreground">
-                        ≈ ${h.valueUsd.toLocaleString("en-US", { minimumFractionDigits: 2 })} USD ({formatPrice(h.price)})
-                      </p>
+                <div className="space-y-6">
+                  <div>
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
+                      Activos Mainnet (Valor Real USD)
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {portfolio?.holdings.map((h) => (
+                        <div key={`${h.symbol}-${h.network}`} className="rounded-xl border border-border bg-card p-5 space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-bold text-lg">{h.symbol}</span>
+                            <span className="text-xs text-muted-foreground">{h.network}</span>
+                          </div>
+                          <p className="text-2xl font-mono font-semibold">{h.balance.toLocaleString("en-US")}</p>
+                          <p className="text-xs text-muted-foreground">
+                            ≈ ${h.valueUsd.toLocaleString("en-US", { minimumFractionDigits: 2 })} USD ({formatPrice(h.price)})
+                          </p>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  </div>
+
+                  {portfolio?.testnetHoldings && portfolio.testnetHoldings.length > 0 && (
+                    <div>
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
+                        Ecosistema XETCore · Testnet (No suma al balance USD Mainnet)
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {portfolio.testnetHoldings.map((h) => (
+                          <div key={`${h.symbol}-${h.network}`} className="rounded-xl border border-dashed border-border bg-card/60 p-5 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-bold text-lg">{h.symbol}</span>
+                              <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-medium">
+                                {h.network}
+                              </span>
+                            </div>
+                            <p className="text-2xl font-mono font-semibold">{h.balance.toLocaleString("en-US")}</p>
+                            <p className="text-xs text-muted-foreground">{h.name} · Sin valor fiduciario en testnet</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -409,11 +511,18 @@ export function TokensPage() {
                 <tbody className="divide-y divide-border">
                   {(portfolio?.transactions || []).map((tx) => (
                     <tr key={tx.hash} className="hover:bg-secondary/40">
-                      <td className="py-3.5 px-4 font-mono text-xs flex items-center gap-1.5">
-                        <span>
-                          {tx.hash.slice(0, 10)}...{tx.hash.slice(-6)}
-                        </span>
-                        <ExternalLink className="w-3 h-3 opacity-60" />
+                      <td className="py-3.5 px-4 font-mono text-xs">
+                        <a
+                          href={`https://amoy.polygonscan.com/tx/${tx.hash}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 text-emerald-500 hover:underline"
+                        >
+                          <span>
+                            {tx.hash.slice(0, 10)}...{tx.hash.slice(-6)}
+                          </span>
+                          <ExternalLink className="w-3 h-3 opacity-80" />
+                        </a>
                       </td>
                       <td className="py-3.5 px-4 font-medium">{tx.type}</td>
                       <td className="py-3.5 px-4 text-xs text-muted-foreground">

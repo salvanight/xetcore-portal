@@ -42,6 +42,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const navItems = [
     { label: t.nav.home, to: "/" },
     { label: t.nav.cases, to: "/casos" },
+    { label: "Whitepaper", to: "/whitepaper" },
     { label: t.nav.dashboard, to: "/dashboard" },
     { label: t.nav.tokens, to: "/tokens" },
     { label: t.nav.blog, to: "/publicaciones" },

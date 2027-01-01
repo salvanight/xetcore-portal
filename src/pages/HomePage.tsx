@@ -77,6 +77,13 @@ export function HomePage() {
               {t.home.ctaTokens}
             </Link>
             <Link
+              to="/whitepaper"
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 text-sm font-semibold"
+            >
+              <BookOpen className="w-4 h-4" />
+              Whitepaper Fincoterms™
+            </Link>
+            <Link
               to="/docs"
               className="inline-flex items-center gap-2 h-11 px-5 rounded-lg border border-border bg-card hover:bg-secondary text-sm font-medium"
             >
@@ -142,6 +149,39 @@ export function HomePage() {
           <p className="text-xl font-bold">{t.home.cardDashVal}</p>
           <p className="text-xs text-muted-foreground">{t.home.cardDashSub}</p>
         </Link>
+      </section>
+
+      {/* Flagship Real-World Case Study Banner: Ubicated.com */}
+      <section className="rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-emerald-500/10 via-card to-card p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div className="space-y-2.5 max-w-2xl">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-500">
+            CASO DE ÉXITO EN PRODUCCIÓN · UBICATED.COM × XETCORE
+          </span>
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
+            Ubicated.com lleva los Smart Contracts y Blockchain al Comercio Real sobre XEtcore
+          </h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Logística global, verificación KYC/KYB en <strong>SafeInver™</strong>, vehículos{" "}
+            <strong>WrapSPV™</strong> y operaciones OTC ancladas en la arquitectura híbrida Web2 +
+            Web3 de XEtcore — sin fricción de gas ni exposición de datos privados.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3 shrink-0">
+          <Link
+            to="/casos"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-xs sm:text-sm font-semibold text-primary-foreground hover:opacity-90"
+          >
+            Ver Caso de Éxito
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+          <Link
+            to="/whitepaper"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-xs sm:text-sm font-medium hover:bg-secondary"
+          >
+            <BookOpen className="w-4 h-4" />
+            Whitepaper Fincoterms™
+          </Link>
+        </div>
       </section>
 
       {/* XETCore Blog Section */}

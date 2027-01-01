@@ -1,30 +1,37 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 
 export interface UserSession {
+  id?: string;
   name: string;
   email: string;
   walletAddress: string;
-  provider: "metamask" | "ubicated-local";
+  provider: "metamask" | "email" | "ubicated-local";
+  role?: string;
 }
 
 interface AuthContextValue {
   user: UserSession | null;
-  loginWithEmail: (email: string, name?: string) => void;
+  authLoading: boolean;
+  loginWithEmail: (email: string, password: string) => Promise<UserSession>;
+  registerWithEmail: (name: string, email: string, password: string, honeypot?: string) => Promise<UserSession>;
   connectWallet: () => Promise<UserSession>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue>({
   user: null,
-  loginWithEmail: () => {},
+  authLoading: true,
+  loginWithEmail: async () => {
+    throw new Error("AuthProvider not mounted");
+  },
+  registerWithEmail: async () => {
+    throw new Error("AuthProvider not mounted");
+  },
   connectWallet: async () => {
     throw new Error("AuthProvider not mounted");
   },
-  logout: () => {},
+  logout: async () => {},
 });
-
-const STORAGE_KEY = "xetcore-session";
-const DEFAULT_DEV_WALLET = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266";
 
 declare global {
   interface Window {
@@ -35,67 +42,110 @@ declare global {
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<UserSession | null>(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as UserSession) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [user, setUser] = useState<UserSession | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
 
-  const persist = (session: UserSession | null) => {
-    setUser(session);
-    if (session) {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-    } else {
-      window.localStorage.removeItem(STORAGE_KEY);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : { authenticated: false, user: null }))
+      .then((data) => {
+        if (!active) return;
+        if (data?.authenticated && data?.user) {
+          setUser(data.user);
+        } else {
+          setUser(null);
+        }
+      })
+      .catch(() => {
+        if (active) setUser(null);
+      })
+      .finally(() => {
+        if (active) setAuthLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const loginWithEmail = async (email: string, password: string): Promise<UserSession> => {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.user) {
+      throw new Error(data?.error || "Credenciales inválidas.");
     }
+    setUser(data.user);
+    return data.user;
   };
 
-  const loginWithEmail = (email: string, name?: string) => {
-    const cleanEmail = email.trim().toLowerCase();
-    const derivedName = name?.trim() || cleanEmail.split("@")[0];
-    persist({
-      name: derivedName,
-      email: cleanEmail,
-      walletAddress: DEFAULT_DEV_WALLET,
-      provider: "ubicated-local",
+  const registerWithEmail = async (
+    name: string,
+    email: string,
+    password: string,
+    honeypot = ""
+  ): Promise<UserSession> => {
+    const res = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ name, email, password, website: honeypot }),
     });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.user) {
+      throw new Error(data?.error || "No se pudo crear la cuenta.");
+    }
+    setUser(data.user);
+    return data.user;
   };
 
   const connectWallet = async (): Promise<UserSession> => {
-    if (window.ethereum) {
-      try {
-        const accounts = (await window.ethereum.request({ method: "eth_requestAccounts" })) as string[];
-        if (accounts && accounts[0]) {
-          const session: UserSession = {
-            name: `${accounts[0].slice(0, 6)}...${accounts[0].slice(-4)}`,
-            email: "wallet@xetcore.network",
-            walletAddress: accounts[0],
-            provider: "metamask",
-          };
-          persist(session);
-          return session;
-        }
-      } catch {
-        // Fallback to local Ubicated dev wallet if user rejects or no injected provider
-      }
+    if (!window.ethereum) {
+      throw new Error("No se detectó MetaMask u otra wallet Web3 en tu navegador.");
     }
-    const fallbackSession: UserSession = {
-      name: "Ubicated Dev Wallet",
-      email: "dev@xetcore.network",
-      walletAddress: DEFAULT_DEV_WALLET,
-      provider: "ubicated-local",
-    };
-    persist(fallbackSession);
-    return fallbackSession;
+    const accounts = (await window.ethereum.request({ method: "eth_requestAccounts" })) as string[];
+    const address = accounts?.[0];
+    if (!address) {
+      throw new Error("Conexión de wallet cancelada por el usuario.");
+    }
+
+    const message = `XETCore Network Authentication\nAddress: ${address}\nTimestamp: ${new Date().toISOString()}`;
+    const signature = (await window.ethereum.request({
+      method: "personal_sign",
+      params: [message, address],
+    })) as string;
+
+    const res = await fetch("/api/auth/wallet", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ address, message, signature }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.user) {
+      throw new Error(data?.error || "No se pudo verificar la firma de tu wallet.");
+    }
+    setUser(data.user);
+    return data.user;
   };
 
-  const logout = () => persist(null);
+  const logout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+    } catch {
+      // Ignore network errors during logout
+    }
+    setUser(null);
+  };
 
   return (
-    <AuthContext.Provider value={{ user, loginWithEmail, connectWallet, logout }}>
+    <AuthContext.Provider
+      value={{ user, authLoading, loginWithEmail, registerWithEmail, connectWallet, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );
