@@ -156,6 +156,141 @@ export function HomePage() {
         </Link>
       </section>
 
+      {/* 3 Caminos Claros (Estilo Protocolo Abierto) */}
+      <section className="space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold tracking-tight">¿Cómo empezar en XETCore?</h2>
+          <p className="text-sm text-muted-foreground">
+            Tres rutas directas según tu perfil: operación comercial, integración técnica o estándares abiertos.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="rounded-xl border border-border bg-card p-6 flex flex-col justify-between space-y-4">
+            <div className="space-y-2">
+              <span className="text-[11px] font-mono uppercase text-emerald-500 font-semibold">01 · Usar el Ecosistema</span>
+              <h3 className="text-lg font-bold">Apps B2B en Producción</h3>
+              <p className="text-sm text-muted-foreground">
+                Explora las plataformas reales que ya operan sobre la arquitectura híbrida de XETCore: comercio exterior en{" "}
+                <strong>Ubicated™</strong>, cumplimiento KYC/KYB en <strong>SafeInver™</strong> y vehículos en{" "}
+                <strong>WrapSPV™</strong>.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 pt-2">
+              <a
+                href="https://ubicated.com"
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-border hover:bg-secondary"
+              >
+                ubicated.com ↗
+              </a>
+              <a
+                href="https://www.safeinver.com"
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-border hover:bg-secondary"
+              >
+                safeinver.com ↗
+              </a>
+              <a
+                href="https://www.wrapspv.com"
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-border hover:bg-secondary"
+              >
+                wrapspv.com ↗
+              </a>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-emerald-500/35 bg-card p-6 flex flex-col justify-between space-y-4">
+            <div className="space-y-2">
+              <span className="text-[11px] font-mono uppercase text-emerald-500 font-semibold">02 · Construir (Developers)</span>
+              <h3 className="text-lg font-bold">API Keys, Quickstart &amp; Playground</h3>
+              <p className="text-sm text-muted-foreground">
+                Genera tu API Key gratuita en segundos, prueba los endpoints en vivo desde el navegador y ancla tu primer Fincoterm en Polygon Amoy en menos de 5 minutos.
+              </p>
+            </div>
+            <Link
+              to="/docs"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-500 hover:underline pt-2"
+            >
+              Abrir Developer Hub &amp; Playground <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="rounded-xl border border-border bg-card p-6 flex flex-col justify-between space-y-4">
+            <div className="space-y-2">
+              <span className="text-[11px] font-mono uppercase text-emerald-500 font-semibold">03 · Participar</span>
+              <h3 className="text-lg font-bold">Estándares Abiertos (XIPs)</h3>
+              <p className="text-sm text-muted-foreground">
+                Propón nuevas plantillas de Incoterms, reglas por gremio o adaptadores de oráculo y participa en la señalización técnica consultiva con tu wallet (EIP-191).
+              </p>
+            </div>
+            <Link
+              to="/xips"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:underline pt-2"
+            >
+              Explorar Propuestas XIP <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Roadmap Transparente por Fases */}
+      <section className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight">Roadmap Transparente</h2>
+            <p className="text-sm text-muted-foreground">
+              Estado real de despliegue del protocolo y la infraestructura híbrida Web2 ↔ Web3.
+            </p>
+          </div>
+          <Link to="/dashboard" className="text-xs font-semibold text-emerald-500 hover:underline">
+            Ver telemetría en vivo →
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-5 space-y-2">
+            <span className="inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-500 font-semibold">
+              FASE 1 · ACTIVA HOY
+            </span>
+            <h3 className="font-bold text-sm">Arquitectura Híbrida + Testnet Amoy</h3>
+            <ul className="text-xs text-muted-foreground space-y-1.5 list-disc pl-4">
+              <li>5 contratos desplegados en Polygon Amoy (80002)</li>
+              <li>Nodos Watchdog HTTPS Multi-Cloud (GCP + AWS)</li>
+              <li>Developer Hub con API Keys self-service y Playground</li>
+              <li>3 apps ancla vivas (Ubicated, SafeInver, WrapSPV)</li>
+            </ul>
+          </div>
+
+          <div className="rounded-xl border border-border bg-background/60 p-5 space-y-2">
+            <span className="inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-secondary text-foreground font-semibold">
+              FASE 2 · EN PREPARACIÓN
+            </span>
+            <h3 className="font-bold text-sm">Auditoría, SDK Público &amp; Mainnet</h3>
+            <ul className="text-xs text-muted-foreground space-y-1.5 list-disc pl-4">
+              <li>Auditoría externa de contratos + verificación Polygonscan</li>
+              <li>Paquete NPM <code className="font-mono">@xetcore/sdk</code> open-source</li>
+              <li>Despliegue en Polygon Mainnet (137) con pilotos B2B</li>
+              <li>Integración OFAC/AML y pagos fiat/stablecoin regulados</li>
+            </ul>
+          </div>
+
+          <div className="rounded-xl border border-border bg-background/60 p-5 space-y-2">
+            <span className="inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-secondary text-muted-foreground font-semibold">
+              FASE 3 · ESCALA
+            </span>
+            <h3 className="font-bold text-sm">Rollup L3 &amp; Descentralización Progresiva</h3>
+            <ul className="text-xs text-muted-foreground space-y-1.5 list-disc pl-4">
+              <li>Rollup L3 dedicado para alta frecuencia logística</li>
+              <li>Red distribuida de relayers y operadores de oráculo</li>
+              <li>Evolución de XIPs consultivas a gobernanza on-chain</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
       {/* Flagship Real-World Case Study Banner: Ubicated.com */}
       <section className="rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-emerald-500/10 via-card to-card p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         <div className="space-y-2.5 max-w-2xl">

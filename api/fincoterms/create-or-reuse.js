@@ -12,15 +12,38 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  // Gas-drain protection: max 2 deployments/hour per IP + max 15/day globally
+  // Optional developer API key check (x-api-key header)
+  const rawApiKey = String(req.headers?.["x-api-key"] || "").trim();
+  let apiKeyRecord = null;
+  if (rawApiKey) {
+    const keyHash = crypto.createHash("sha256").update(rawApiKey).digest("hex");
+    const kRes = await dbQuery(
+      "SELECT id, user_id, key_prefix FROM xetcore_api_keys WHERE key_hash = $1 AND revoked = FALSE LIMIT 1",
+      [keyHash]
+    ).catch(() => null);
+    if (!kRes?.rows?.[0]) {
+      return res.status(401).json({ error: "API Key inválida o revocada." });
+    }
+    apiKeyRecord = kRes.rows[0];
+    await dbQuery(
+      "UPDATE xetcore_api_keys SET request_count = request_count + 1, last_used_at = NOW() WHERE id = $1",
+      [apiKeyRecord.id]
+    ).catch(() => {});
+  }
+
+  // Gas-drain protection: 5/hr with valid API key or 2/hr per IP + max 25/day globally
   const ip = getClientIp(req);
+  const rlKey = apiKeyRecord ? `fincoterm_key:${apiKeyRecord.id}` : `fincoterm_ip:${ip}`;
+  const rlLimit = apiKeyRecord ? 5 : 2;
   const [ipRl, globalRl] = await Promise.all([
-    checkGlobalRateLimit({ key: `fincoterm_ip:${ip}`, limit: 2, windowSeconds: 3600 }),
-    checkGlobalRateLimit({ key: "fincoterm_global_day", limit: 15, windowSeconds: 86400 }),
+    checkGlobalRateLimit({ key: rlKey, limit: rlLimit, windowSeconds: 3600 }),
+    checkGlobalRateLimit({ key: "fincoterm_global_day", limit: 25, windowSeconds: 86400 }),
   ]);
   if (!ipRl.allowed) {
     return res.status(429).json({
-      error: "Límite alcanzado: máximo 2 despliegues Fincoterm por hora desde esta red.",
+      error: apiKeyRecord
+        ? "Límite de API Key alcanzado (máx. 5 despliegues/hora en testnet)."
+        : "Límite alcanzado: máximo 2 despliegues Fincoterm por hora desde esta red (usa una API Key en /docs para 5/hora).",
     });
   }
   if (!globalRl.allowed) {

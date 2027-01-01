@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Link, useRouter } from "../lib/router";
 import { useI18n } from "../lib/i18n";
+import { DeveloperHub } from "../components/DeveloperHub";
 
 interface DocArticle {
   path: string;
@@ -536,23 +537,26 @@ export function DocsPage({ subPath }: { subPath?: string }) {
               </div>
             </div>
           ) : (
-            <>
-              <div className="flex flex-wrap gap-2">
-                {(["Todo", "Guías", "Tutoriales", "API", "Ejemplos"] as const).map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setTab(item)}
-                    className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
-                      tab === item
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "border-border bg-card hover:bg-secondary"
-                    }`}
-                  >
-                    {tabLabels[item]}
-                  </button>
-                ))}
-              </div>
+            <div className="space-y-8">
+              <DeveloperHub />
+
+              <div className="space-y-4 pt-2 border-t border-border">
+                <div className="flex flex-wrap gap-2">
+                  {(["Todo", "Guías", "Tutoriales", "API", "Ejemplos"] as const).map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setTab(item)}
+                      className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
+                        tab === item
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "border-border bg-card hover:bg-secondary"
+                      }`}
+                    >
+                      {tabLabels[item]}
+                    </button>
+                  ))}
+                </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {filtered.map((article) => (
@@ -576,7 +580,8 @@ export function DocsPage({ subPath }: { subPath?: string }) {
                   </Link>
                 ))}
               </div>
-            </>
+              </div>
+            </div>
           )}
 
           {/* Support CTA */}

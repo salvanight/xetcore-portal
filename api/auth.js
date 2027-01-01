@@ -387,5 +387,86 @@ export default async function handler(req, res) {
     }
   }
 
+  // 8. GET /api/auth/apikeys (list user's developer API keys)
+  if (action === "apikeys" && req.method === "GET") {
+    const cookies = parseCookies(req);
+    const session = verifySession(cookies[COOKIE_NAME]);
+    if (!session?.id) {
+      return res.status(401).json({ error: "Inicia sesión para gestionar tus API Keys." });
+    }
+    try {
+      const r = await dbQuery(
+        `SELECT id, label, key_prefix, request_count, last_used_at, created_at
+         FROM xetcore_api_keys
+         WHERE user_id = $1 AND revoked = FALSE
+         ORDER BY created_at DESC`,
+        [session.id]
+      );
+      return res.status(200).json({ keys: r?.rows || [] });
+    } catch (err) {
+      console.error("[api/auth/apikeys]", err);
+      return res.status(500).json({ error: "No se pudieron cargar las API Keys." });
+    }
+  }
+
+  // 9. POST /api/auth/apikeys-create (create new developer API key, shown once)
+  if (action === "apikeys-create" && req.method === "POST") {
+    const cookies = parseCookies(req);
+    const session = verifySession(cookies[COOKIE_NAME]);
+    if (!session?.id) {
+      return res.status(401).json({ error: "Inicia sesión para crear una API Key." });
+    }
+    const label = String(req.body?.label || "Testnet Sandbox Key").trim().slice(0, 60) || "Testnet Sandbox Key";
+    try {
+      const countRes = await dbQuery(
+        "SELECT COUNT(*)::int AS c FROM xetcore_api_keys WHERE user_id = $1 AND revoked = FALSE",
+        [session.id]
+      );
+      if ((countRes?.rows?.[0]?.c ?? 0) >= 5) {
+        return res.status(400).json({ error: "Límite alcanzado: máximo 5 API Keys activas por cuenta." });
+      }
+      const id = `xkey_${crypto.randomBytes(6).toString("hex")}`;
+      const rawKey = `xet_test_${crypto.randomBytes(20).toString("hex")}`;
+      const keyPrefix = `${rawKey.slice(0, 15)}...${rawKey.slice(-4)}`;
+      const keyHash = crypto.createHash("sha256").update(rawKey).digest("hex");
+
+      const ins = await dbQuery(
+        `INSERT INTO xetcore_api_keys (id, user_id, label, key_prefix, key_hash)
+         VALUES ($1, $2, $3, $4, $5)
+         RETURNING id, label, key_prefix, request_count, last_used_at, created_at`,
+        [id, session.id, label, keyPrefix, keyHash]
+      );
+      return res.status(201).json({
+        ok: true,
+        apiKey: rawKey,
+        record: ins.rows[0],
+      });
+    } catch (err) {
+      console.error("[api/auth/apikeys-create]", err);
+      return res.status(500).json({ error: "No se pudo generar la API Key." });
+    }
+  }
+
+  // 10. POST /api/auth/apikeys-revoke
+  if (action === "apikeys-revoke" && req.method === "POST") {
+    const cookies = parseCookies(req);
+    const session = verifySession(cookies[COOKIE_NAME]);
+    if (!session?.id) {
+      return res.status(401).json({ error: "No autenticado." });
+    }
+    const id = String(req.body?.id || "").trim();
+    if (!id) return res.status(400).json({ error: "ID de API Key requerido." });
+    try {
+      await dbQuery(
+        "UPDATE xetcore_api_keys SET revoked = TRUE WHERE id = $1 AND user_id = $2",
+        [id, session.id]
+      );
+      return res.status(200).json({ ok: true });
+    } catch (err) {
+      console.error("[api/auth/apikeys-revoke]", err);
+      return res.status(500).json({ error: "No se pudo revocar la API Key." });
+    }
+  }
+
   return res.status(404).json({ error: "Acción de autenticación no válida." });
 }
