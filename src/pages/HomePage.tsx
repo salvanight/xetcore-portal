@@ -40,12 +40,17 @@ export function HomePage() {
       {/* Hero with Official XETCore Logo */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-8 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-secondary/60 text-xs font-medium">
-            <Radio className={`w-3.5 h-3.5 ${health?.status === "ok" ? "text-emerald-500" : "text-amber-500"}`} />
-            <span>
-              {health?.status === "ok"
-                ? t.home.relayerOnline.replace("{count}", String(guildCount))
-                : t.home.relayerFallback}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-secondary/60 text-xs font-medium">
+              <Radio className={`w-3.5 h-3.5 ${health?.status === "ok" ? "text-emerald-500" : "text-amber-500"}`} />
+              <span>
+                {health?.status === "ok"
+                  ? t.home.relayerOnline.replace("{count}", String(guildCount))
+                  : t.home.relayerFallback}
+              </span>
+            </div>
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-[11px] font-mono text-amber-600 dark:text-amber-300">
+              Polygon Amoy Testnet · L3 Roadmap
             </span>
           </div>
 

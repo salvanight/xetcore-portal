@@ -358,7 +358,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               />
               <span>www.xetcore.com</span>
             </a>
-            <p>Dual-L3 Ecosystem · Arbitrum Orbit &amp; ZK Stack</p>
+            <p>Hybrid Web2/Web3 Trade Infrastructure · Polygon Amoy Testnet</p>
           </div>
         </div>
       </footer>

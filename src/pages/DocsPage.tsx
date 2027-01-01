@@ -195,7 +195,7 @@ atp-terminal attest --contract 0x5383...4EEA --tranche 0 --claim "PreCoolingOK"`
     title: "API REST v2 & Endpoints del Relayer",
     summary: "Referencia completa de endpoints HTTP para estado Dual-L3, catálogo FincotermFactory, meta-transacciones, mercado de tokens, portafolio y DAO.",
     body: [
-      "Todos los endpoints de lectura devuelven JSON estándar y están disponibles tanto en desarrollo local (puerto 3005 / proxy Vite 5173) como en funciones serverless en producción.",
+      "Todos los endpoints de lectura devuelven JSON estándar directamente sobre https://www.xetcore.com/api/* en funciones serverless de producción (Polygon Amoy Testnet).",
       "El endpoint transaccional POST /relay requiere la cabecera x-api-key y aplica rate-limiting para proteger los fondos operativos del patrocinador."
     ],
     code: `GET  /health                           # Estado de nodos Arbitrum/Polygon y mapa de 16 gremios

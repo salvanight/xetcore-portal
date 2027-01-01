@@ -60,8 +60,8 @@ export default async function handler(_req, res) {
   const [arbBlock, polBlock, node2, node3, statsRes] = await Promise.all([
     fetchBlockNumber(arbRpc),
     fetchBlockNumber(polRpc),
-    probeL3Node("node2-gcp", "XETCore L3 Node 2 (US-Central)", "us-central1", "replica-watcher-relayer", node2Url),
-    probeL3Node("node3-aws", "XETCore L3 Node 3 (US-East)", "us-east-1", "watcher-backup-relayer", node3Url),
+    probeL3Node("node2-gcp", "Watchdog / Relayer Node 2 (US-Central)", "us-central1", "health-watchdog", node2Url),
+    probeL3Node("node3-aws", "Watchdog / Relayer Node 3 (US-East)", "us-east-1", "health-watchdog", node3Url),
     dbQuery(
       `SELECT
         (SELECT COUNT(*)::int FROM xetcore_templates) AS templates,
@@ -75,6 +75,8 @@ export default async function handler(_req, res) {
 
   res.status(200).json({
     status: "ok",
+    executionMode: "polygon-amoy-testnet",
+    l3RollupStatus: "roadmap-staging",
     relayerAddress:
       process.env.XETCORE_RELAYER_ADDRESS || "0x96969Bc4290C8f8B86358bF17854f1e3b9E4Eba9",
     l3Cluster: {

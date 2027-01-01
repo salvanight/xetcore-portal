@@ -49,14 +49,14 @@ export default async function handler(_req, res) {
         wasNewTemplate: r.was_new_template,
         createdAt: r.created_at,
       }));
-      const realDeployments =
-        (instCountRes?.rows[0]?.c ?? 0) +
-        templates.reduce((acc, t) => acc + t.usageCount, 0);
+      const onChainInstanceCount = instCountRes?.rows[0]?.c ?? 0;
 
       return res.status(200).json({
         factoryAddress,
-        totalDeployments: realDeployments,
-        onChainInstanceCount: instCountRes?.rows[0]?.c ?? 0,
+        network: "Polygon Amoy Testnet (80002)",
+        totalDeployments: onChainInstanceCount,
+        onChainInstanceCount,
+        templateCatalogCount: templates.length,
         templates,
         recentInstances,
       });
@@ -67,8 +67,10 @@ export default async function handler(_req, res) {
 
   return res.status(200).json({
     factoryAddress,
-    totalDeployments: serverlessDeploymentCount,
+    network: "Polygon Amoy Testnet (80002)",
+    totalDeployments: 0,
     onChainInstanceCount: 0,
+    templateCatalogCount: serverlessTemplates.length,
     templates: serverlessTemplates,
     recentInstances: [],
   });

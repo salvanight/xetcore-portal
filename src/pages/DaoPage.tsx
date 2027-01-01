@@ -52,8 +52,13 @@ export function DaoPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight">{t.dao.title}</h1>
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-3xl font-bold tracking-tight">{t.dao.title}</h1>
+            <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
+              Testnet Governance · Polygon Amoy · EIP-191
+            </span>
+          </div>
           <p className="text-muted-foreground">{t.dao.subtitle}</p>
         </div>
         <Link
@@ -72,7 +77,7 @@ export function DaoPage() {
             <span>{t.dao.mMembers}</span>
             <Users className="w-4 h-4" />
           </div>
-          <p className="text-2xl font-bold">{(data?.metrics.totalMembers ?? 4328).toLocaleString("en-US")}</p>
+          <p className="text-2xl font-bold">{(data?.metrics.totalMembers ?? 0).toLocaleString("en-US")}</p>
         </div>
         <div className="rounded-xl border border-border bg-card p-5 space-y-1">
           <div className="flex items-center justify-between text-xs text-muted-foreground">

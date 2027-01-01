@@ -112,7 +112,7 @@ export function FincotermDashboardPage() {
   const currentData = cases[selectedCase].data;
 
   const tabs = [
-    { id: "live", label: "Red L3 & Contratos en Vivo", icon: Radio },
+    { id: "live", label: "Red Testnet & Contratos en Vivo", icon: Radio },
     { id: "overview", label: t.dashboard.overview, icon: LayoutDashboard },
     { id: "traceability", label: t.dashboard.traceability, icon: ShieldCheck },
     { id: "risk", label: t.dashboard.risk, icon: Activity },
@@ -213,12 +213,19 @@ export function FincotermDashboardPage() {
 
           {activeTab === "live" && (
             <div className="space-y-6">
+              {/* Aviso transparente de entorno activo */}
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-600 dark:text-amber-300 flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  <strong>Entorno activo:</strong> Polygon Amoy Testnet (Chain ID 80002). Los nodos Multi-Cloud operan actualmente en modo <em>Watchdog / Health</em> mientras el Rollup L3 se encuentra en fase de despliegue.
+                </span>
+              </div>
+
               {/* KPIs de Red en Vivo */}
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <div className="rounded-xl border border-border bg-card p-4 space-y-1">
                   <p className="text-xs text-muted-foreground flex items-center gap-1.5">
                     <Server className="w-3.5 h-3.5 text-emerald-500" />
-                    Clúster L3 Activo
+                    Nodos Watchdog Multi-Cloud
                   </p>
                   <p className="text-2xl font-bold">
                     {health?.l3Cluster
@@ -226,7 +233,7 @@ export function FincotermDashboardPage() {
                       : "Cargando..."}
                   </p>
                   <p className="text-[11px] text-emerald-500 font-medium">
-                    {health?.l3Cluster?.failoverReady ? "Failover Multi-Región Activo" : "Verificando nodos"}
+                    {health?.l3Cluster?.failoverReady ? "Watchdog Multi-Región Activo" : "Verificando nodos"}
                   </p>
                 </div>
 
@@ -240,31 +247,31 @@ export function FincotermDashboardPage() {
                       ? `#${Number(health.networks.polygon.latestBlock).toLocaleString()}`
                       : "—"}
                   </p>
-                  <p className="text-[11px] text-muted-foreground">Chain ID 80002 · Settlement</p>
+                  <p className="text-[11px] text-muted-foreground">Chain ID 80002 · Testnet Settlement</p>
                 </div>
 
                 <div className="rounded-xl border border-border bg-card p-4 space-y-1">
-                  <p className="text-xs text-muted-foreground">Plantillas Fincoterm</p>
+                  <p className="text-xs text-muted-foreground">Catálogo de Plantillas</p>
                   <p className="text-2xl font-bold">{tplData?.templates?.length ?? 0}</p>
                   <p className="text-[11px] text-muted-foreground">
-                    {tplData?.totalDeployments ?? 0} despliegues acumulados
+                    Plantillas base listas para clonar
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-border bg-card p-4 space-y-1">
-                  <p className="text-xs text-muted-foreground">Instancias On-Chain</p>
+                  <p className="text-xs text-muted-foreground">Instancias On-Chain Reales</p>
                   <p className="text-2xl font-bold">{tplData?.onChainInstanceCount ?? 0}</p>
                   <p className="text-[11px] text-muted-foreground">Ancladas en WrapSPVAndOTCMirror</p>
                 </div>
               </div>
 
-              {/* Estado de los Nodos Multi-Cloud L3 */}
+              {/* Estado de los Nodos Multi-Cloud */}
               <div className="rounded-xl border border-border bg-card p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-base font-semibold">Nodos L3 Multi-Cloud en Tiempo Real</h3>
+                    <h3 className="text-base font-semibold">Nodos Multi-Cloud (Watchdog / Health)</h3>
                     <p className="text-xs text-muted-foreground">
-                      Monitoreo directo de latencia y disponibilidad del clúster de relayers y watchers
+                      Telemetría en tiempo real de infraestructura Web2 preparada para el relayer y futuro Rollup L3
                     </p>
                   </div>
                 </div>

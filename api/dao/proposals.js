@@ -65,17 +65,19 @@ export default async function handler(req, res) {
       }
     }
 
-    const [propRes, votesRes, usersCount] = await Promise.all([
+    const [propRes, votesRes, xetUsersCount] = await Promise.all([
       dbQuery("SELECT * FROM xetcore_dao_proposals ORDER BY created_at DESC"),
       dbQuery("SELECT proposal_id, voter, choice FROM xetcore_dao_votes"),
-      dbQuery("SELECT COUNT(*)::int AS c FROM ubicated_users").catch(() => null),
+      dbQuery("SELECT COUNT(*)::int AS c FROM xetcore_users").catch(() => null),
     ]);
 
     if (propRes) {
       const votesMap = {};
+      const uniqueVoters = new Set();
       for (const v of votesRes?.rows || []) {
         if (!votesMap[v.proposal_id]) votesMap[v.proposal_id] = {};
         votesMap[v.proposal_id][v.voter] = v.choice;
+        uniqueVoters.add(String(v.voter).toLowerCase());
       }
 
       const proposals = propRes.rows.map((r) => mapProposal(r, votesMap));
@@ -90,10 +92,15 @@ export default async function handler(req, res) {
           )
         : 0;
 
+      const registeredUsers = xetUsersCount?.rows[0]?.c ?? 0;
+      const realParticipants = Math.max(registeredUsers, uniqueVoters.size);
+
       return res.status(200).json({
         persistent: true,
+        network: "Polygon Amoy Testnet (80002)",
         metrics: {
-          totalMembers: (usersCount?.rows[0]?.c ?? 0) + (votesRes?.rows?.length ?? 0) + 1,
+          totalMembers: realParticipants,
+          uniqueVoters: uniqueVoters.size,
           activeProposals,
           approvedProposals,
           avgParticipation,
@@ -106,11 +113,13 @@ export default async function handler(req, res) {
   }
 
   return res.status(200).json({
+    network: "Polygon Amoy Testnet (80002)",
     metrics: {
-      totalMembers: daoStore.totalMembers,
+      totalMembers: 0,
+      uniqueVoters: 0,
       activeProposals: daoStore.proposals.filter((p) => p.status === "active").length,
       approvedProposals: daoStore.proposals.filter((p) => p.result === "approved").length,
-      avgParticipation: 100,
+      avgParticipation: 0,
     },
     proposals: daoStore.proposals,
   });
