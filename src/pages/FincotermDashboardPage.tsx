@@ -35,7 +35,7 @@ interface L3NodeHealth {
   label: string;
   region: string;
   role: string;
-  status: "online" | "degraded" | "offline" | "pending";
+  status: "online" | "degraded" | "offline" | "pending" | "standby";
   latencyMs: number | null;
 }
 
@@ -292,12 +292,18 @@ export function FincotermDashboardPage() {
                           className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full ${
                             node.status === "online"
                               ? "bg-emerald-500/15 text-emerald-500"
+                              : node.status === "standby"
+                              ? "bg-secondary text-muted-foreground"
                               : "bg-amber-500/15 text-amber-500"
                           }`}
                         >
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${
-                              node.status === "online" ? "bg-emerald-500" : "bg-amber-500"
+                              node.status === "online"
+                                ? "bg-emerald-500"
+                                : node.status === "standby"
+                                ? "bg-muted-foreground"
+                                : "bg-amber-500"
                             }`}
                           />
                           {node.status.toUpperCase()}

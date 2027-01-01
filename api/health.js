@@ -21,8 +21,8 @@ async function fetchBlockNumber(rpcUrl) {
 }
 
 async function probeL3Node(id, label, region, role, baseUrl) {
-  if (!baseUrl) {
-    return { id, label, region, role, status: "pending", latencyMs: null };
+  if (!baseUrl || baseUrl === "standby" || baseUrl === "disabled") {
+    return { id, label, region, role, status: "standby", latencyMs: null };
   }
   const cleanUrl = baseUrl.replace(/\/+$/, "");
   const start = Date.now();
@@ -55,13 +55,13 @@ export default async function handler(_req, res) {
   const arbRpc = process.env.ARB_RPC_URL || "https://sepolia-rollup.arbitrum.io/rpc";
   const polRpc = process.env.POL_RPC_URL || "https://polygon-amoy-bor-rpc.publicnode.com";
   const node2Url = process.env.XETCORE_NODE2_URL || "https://node2.xetcore.com";
-  const node3Url = process.env.XETCORE_NODE3_URL || "https://node3.xetcore.com";
+  const node3Url = process.env.XETCORE_NODE3_URL ?? "standby";
 
   const [arbBlock, polBlock, node2, node3, statsRes] = await Promise.all([
     fetchBlockNumber(arbRpc),
     fetchBlockNumber(polRpc),
     probeL3Node("node2-gcp", "Watchdog / Relayer Node 2 (US-Central)", "us-central1", "health-watchdog", node2Url),
-    probeL3Node("node3-aws", "Watchdog / Relayer Node 3 (US-East)", "us-east-1", "health-watchdog", node3Url),
+    probeL3Node("node3-aws", "Watchdog / Relayer Node 3 (US-East · Standby)", "us-east-1", "standby-backup", node3Url),
     dbQuery(
       `SELECT
         (SELECT COUNT(*)::int FROM xetcore_templates) AS templates,
@@ -71,7 +71,8 @@ export default async function handler(_req, res) {
   ]);
 
   const l3Nodes = [node2, node3];
-  const onlineNodes = l3Nodes.filter((n) => n.status === "online").length;
+  const activeNodes = l3Nodes.filter((n) => n.status !== "standby");
+  const onlineNodes = activeNodes.filter((n) => n.status === "online").length;
 
   res.status(200).json({
     status: "ok",
@@ -81,7 +82,7 @@ export default async function handler(_req, res) {
       process.env.XETCORE_RELAYER_ADDRESS || "0x96969Bc4290C8f8B86358bF17854f1e3b9E4Eba9",
     l3Cluster: {
       onlineNodes,
-      totalActiveNodes: l3Nodes.length,
+      totalActiveNodes: activeNodes.length,
       failoverReady: onlineNodes >= 1,
       nodes: l3Nodes,
     },
