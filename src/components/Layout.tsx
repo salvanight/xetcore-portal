@@ -41,13 +41,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { label: t.nav.home, to: "/" },
-    { label: t.nav.cases, to: "/casos" },
-    { label: "Whitepaper", to: "/whitepaper" },
-    { label: t.nav.dashboard, to: "/dashboard" },
+    { label: lang === "es" ? "Casos" : lang === "zh" ? "案例" : "Cases", to: "/casos" },
+    { label: "Dashboard", to: "/dashboard" },
     { label: t.nav.tokens, to: "/tokens" },
-    { label: t.nav.blog, to: "/publicaciones" },
-    { label: t.nav.docs, to: "/docs" },
-    { label: t.nav.dao, to: "/xips" },
+    { label: "Whitepaper", to: "/whitepaper" },
+    { label: lang === "zh" ? "文档" : "Docs", to: "/docs" },
+    { label: "XIPs", to: "/xips" },
+    { label: lang === "zh" ? "博客" : "Blog", to: "/publicaciones" },
   ];
 
   const langOptions: { id: Lang; short: string; label: string }[] = [
@@ -91,25 +91,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex flex-col bg-background text-foreground overflow-x-hidden">
       {/* Sticky Top Navbar */}
       <header className="sticky top-0 z-40 w-full border-b border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
           {/* Brand */}
-          <div className="flex items-center gap-5 min-w-0">
-            <Link to="/" className="flex items-center gap-2.5 font-bold text-lg tracking-tight shrink-0">
+          <div className="flex items-center gap-4 min-w-0">
+            <Link to="/" className="flex items-center gap-2 font-bold text-base tracking-tight shrink-0">
               <img
                 src="/xetcore-logo.jpg"
                 alt="XETCore Logo"
-                className="w-9 h-9 rounded-lg object-cover border border-emerald-500/40 shadow-[0_0_12px_rgba(24,255,0,0.22)]"
+                className="w-8 h-8 rounded-lg object-cover border border-emerald-500/40 shadow-[0_0_12px_rgba(24,255,0,0.22)]"
               />
               <span>XETCore</span>
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hidden lg:flex items-center gap-1">
+            <nav className="hidden lg:flex items-center gap-0.5">
               {navItems.map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
+                  className={`px-2.5 py-1.5 rounded-md text-[13px] font-medium transition-colors whitespace-nowrap ${
                     isActive(item.to)
                       ? "bg-secondary text-foreground"
                       : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
@@ -122,7 +122,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {/* Language Selector */}
             <div className="relative">
               <button
@@ -132,11 +132,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   setLangMenuOpen((v) => !v);
                   setThemeMenuOpen(false);
                 }}
-                className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-md border border-border bg-background hover:bg-secondary text-xs sm:text-sm font-medium transition-colors"
+                className="inline-flex items-center gap-1 h-8 px-2 rounded-md border border-border bg-background hover:bg-secondary text-xs font-medium transition-colors"
               >
-                <Globe className="w-4 h-4" />
+                <Globe className="w-3.5 h-3.5" />
                 <span>{langOptions.find((o) => o.id === lang)?.short}</span>
-                <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+                <ChevronDown className="w-3 h-3 opacity-60" />
               </button>
 
               {langMenuOpen && (
@@ -171,17 +171,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 aria-label={t.nav.selectTheme}
+                title={theme === "light" ? t.nav.themeLight : theme === "dark" ? t.nav.themeDark : t.nav.themeTerminal}
                 onClick={() => {
                   setThemeMenuOpen((v) => !v);
                   setLangMenuOpen(false);
                 }}
-                className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-md border border-border bg-background hover:bg-secondary text-xs sm:text-sm font-medium transition-colors"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-border bg-background hover:bg-secondary transition-colors"
               >
                 {themeIcon}
-                <span className="hidden sm:inline">
-                  {theme === "light" ? t.nav.themeLight : theme === "dark" ? t.nav.themeDark : t.nav.themeTerminal}
-                </span>
-                <ChevronDown className="w-3.5 h-3.5 opacity-60" />
               </button>
 
               {themeMenuOpen && (
@@ -216,21 +213,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub"
-              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-md border border-border hover:bg-secondary transition-colors"
+              title="GitHub"
+              className="hidden xl:inline-flex items-center justify-center w-8 h-8 rounded-md border border-border hover:bg-secondary transition-colors"
             >
-              <GitBranch className="w-4 h-4" />
+              <GitBranch className="w-3.5 h-3.5" />
             </a>
 
             {user ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => navigate("/tokens")}
-                  className="inline-flex items-center gap-2 h-9 px-3 rounded-md bg-secondary text-secondary-foreground text-xs sm:text-sm font-medium hover:opacity-90"
+                  className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md bg-secondary text-secondary-foreground text-xs font-medium hover:opacity-90 whitespace-nowrap"
                   title={user.walletAddress}
                 >
-                  <Wallet className="w-4 h-4" />
-                  <span className="hidden sm:inline">
+                  <Wallet className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline font-mono">
                     {user.walletAddress.slice(0, 6)}...{user.walletAddress.slice(-4)}
                   </span>
                 </button>
@@ -239,15 +237,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   onClick={logout}
                   aria-label={t.nav.logout}
                   title={t.nav.logout}
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-md border border-border hover:bg-secondary"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-border hover:bg-secondary"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-3.5 h-3.5" />
                 </button>
               </div>
             ) : (
               <Link
                 to="/login"
-                className="inline-flex items-center justify-center h-9 px-3.5 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity whitespace-nowrap"
+                className="inline-flex items-center justify-center h-8 px-3 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:opacity-90 transition-opacity whitespace-nowrap"
               >
                 {t.nav.login}
               </Link>
@@ -257,7 +255,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               type="button"
               aria-label="Menu"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md border border-border hover:bg-secondary"
+              className="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-md border border-border hover:bg-secondary"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
