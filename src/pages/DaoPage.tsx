@@ -55,19 +55,41 @@ export function DaoPage() {
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-3xl font-bold tracking-tight">{t.dao.title}</h1>
-            <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
-              Testnet Governance · Polygon Amoy · EIP-191
+            <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+              Consejo Técnico · Señalización Consultiva EIP-191
             </span>
           </div>
           <p className="text-muted-foreground">{t.dao.subtitle}</p>
         </div>
         <Link
-          to="/dao/propuesta/nueva"
+          to="/xips/nueva"
           className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 self-start"
         >
           <Plus className="w-4 h-4" />
           {t.dao.createBtn}
         </Link>
+      </div>
+
+      {/* Principios transparentes de Gobernanza XIP */}
+      <div className="rounded-xl border border-border bg-card/70 p-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div className="space-y-1">
+          <p className="font-semibold text-foreground">1. Estándares Abiertos (XIPs)</p>
+          <p className="text-muted-foreground">
+            Cualquier desarrollador u operador puede proponer plantillas Fincoterm, gremios logísticos, validadores de oráculo o mejoras de API/SDK.
+          </p>
+        </div>
+        <div className="space-y-1">
+          <p className="font-semibold text-foreground">2. Señalización Consultiva (No Vinculante)</p>
+          <p className="text-muted-foreground">
+            Las firmas EIP-191 registran prioridad técnica y consenso comunitario sin custodia ni ejecución automática sobre fondos o tesorería.
+          </p>
+        </div>
+        <div className="space-y-1">
+          <p className="font-semibold text-foreground">3. Ejecución Auditada por el Consejo</p>
+          <p className="text-muted-foreground">
+            El Consejo Técnico de XETCore valida seguridad y cumplimiento antes de integrar cambios a contratos en producción (descentralización progresiva).
+          </p>
+        </div>
       </div>
 
       {/* Metrics */}
@@ -243,7 +265,7 @@ export function NewProposalPage() {
   const { user } = useAuth();
   const { navigate } = useRouter();
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("Protocolo");
+  const [category, setCategory] = useState("Plantilla Fincoterm");
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -258,7 +280,7 @@ export function NewProposalPage() {
         description,
         author: `${user.walletAddress.slice(0, 6)}...${user.walletAddress.slice(-4)}`,
       });
-      navigate("/dao");
+      navigate("/xips");
     } finally {
       setSubmitting(false);
     }
@@ -266,7 +288,7 @@ export function NewProposalPage() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-12 space-y-6">
-      <Link to="/dao" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link to="/xips" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="w-4 h-4" /> {t.dao.backDao}
       </Link>
 
@@ -280,7 +302,7 @@ export function NewProposalPage() {
           <div className="rounded-lg border border-border bg-secondary/40 p-6 text-center space-y-3">
             <p className="text-sm font-medium">{t.dao.loginToCreate}</p>
             <Link
-              to="/login?redirect=/dao/propuesta/nueva"
+              to="/login?redirect=/xips/nueva"
               className="inline-flex items-center h-9 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium"
             >
               {t.dao.loginWallet}
@@ -306,10 +328,11 @@ export function NewProposalPage() {
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full h-10 px-3 rounded-lg border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               >
-                <option value="Protocolo">Protocolo</option>
-                <option value="Oráculo">Oráculo</option>
-                <option value="Tesorería">Tesorería</option>
-                <option value="Gremios">Gremios</option>
+                <option value="Plantilla Fincoterm">Plantilla Fincoterm</option>
+                <option value="Gremio / Incoterm">Gremio / Incoterm</option>
+                <option value="Oráculo & Validación">Oráculo &amp; Validación</option>
+                <option value="API / SDK">API / SDK</option>
+                <option value="Protocolo & Seguridad">Protocolo &amp; Seguridad</option>
               </select>
             </div>
 

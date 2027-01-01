@@ -47,7 +47,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { label: t.nav.tokens, to: "/tokens" },
     { label: t.nav.blog, to: "/publicaciones" },
     { label: t.nav.docs, to: "/docs" },
-    { label: t.nav.dao, to: "/dao" },
+    { label: t.nav.dao, to: "/xips" },
   ];
 
   const langOptions: { id: Lang; short: string; label: string }[] = [
@@ -319,7 +319,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <li><Link to="/tokens" className="hover:text-foreground">{t.nav.tokens}</Link></li>
                 <li><Link to="/publicaciones" className="hover:text-foreground">{t.nav.blog}</Link></li>
                 <li><Link to="/docs" className="hover:text-foreground">{t.nav.docs}</Link></li>
-                <li><Link to="/dao" className="hover:text-foreground">{t.nav.dao}</Link></li>
+                <li><Link to="/xips" className="hover:text-foreground">{t.nav.dao}</Link></li>
               </ul>
             </div>
 

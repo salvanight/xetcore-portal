@@ -39,9 +39,9 @@ function App() {
     content = <DocsPage />;
   } else if (path.startsWith("/docs/")) {
     content = <DocsPage subPath={path.replace("/docs/", "")} />;
-  } else if (path === "/dao") {
+  } else if (path === "/xips" || path === "/dao") {
     content = <DaoPage />;
-  } else if (path === "/dao/propuesta/nueva") {
+  } else if (path === "/xips/nueva" || path === "/dao/propuesta/nueva") {
     content = <NewProposalPage />;
   } else if (path === "/login") {
     content = <LoginPage />;

@@ -137,7 +137,7 @@ export function HomePage() {
           <p className="text-xs text-muted-foreground">{t.home.cardPolSub}</p>
         </div>
 
-        <Link to="/dao" className="rounded-xl border border-border bg-card p-5 space-y-2 hover:bg-secondary/40 transition-colors">
+        <Link to="/xips" className="rounded-xl border border-border bg-card p-5 space-y-2 hover:bg-secondary/40 transition-colors">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>{t.home.cardDaoTitle}</span>
             <Vote className="w-4 h-4" />

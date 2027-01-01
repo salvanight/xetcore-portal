@@ -97,6 +97,8 @@ export default async function handler(req, res) {
 
       return res.status(200).json({
         persistent: true,
+        governanceModel: "consultative-xip-council",
+        bindingExecution: false,
         network: "Polygon Amoy Testnet (80002)",
         metrics: {
           totalMembers: realParticipants,
