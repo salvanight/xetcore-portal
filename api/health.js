@@ -54,8 +54,8 @@ export default async function handler(_req, res) {
   res.setHeader("Cache-Control", "no-store");
   const arbRpc = process.env.ARB_RPC_URL || "https://sepolia-rollup.arbitrum.io/rpc";
   const polRpc = process.env.POL_RPC_URL || "https://polygon-amoy-bor-rpc.publicnode.com";
-  const node2Url = process.env.XETCORE_NODE2_URL || "http://35.253.158.223";
-  const node3Url = process.env.XETCORE_NODE3_URL || "http://3.95.207.99";
+  const node2Url = process.env.XETCORE_NODE2_URL || "https://node2.xetcore.com";
+  const node3Url = process.env.XETCORE_NODE3_URL || "https://node3.xetcore.com";
 
   const [arbBlock, polBlock, node2, node3, statsRes] = await Promise.all([
     fetchBlockNumber(arbRpc),
